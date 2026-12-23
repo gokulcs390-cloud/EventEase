@@ -164,3 +164,30 @@ def event_registrations(request, event_id):
             'registrations': registrations
         }
     )
+
+
+# Admin - Delete Student Registration
+@staff_member_required
+def delete_registration(request, registration_id):
+
+    if request.method == 'POST':
+        registration = get_object_or_404(
+            Registration,
+            id=registration_id
+        )
+
+        event_id = registration.event_id
+
+        registration.delete()
+
+        messages.success(
+            request,
+            'Student registration deleted successfully!'
+        )
+
+        return redirect(
+            'event_registrations',
+            event_id=event_id
+        )
+
+    return redirect('admin_dashboard')

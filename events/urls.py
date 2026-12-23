@@ -28,4 +28,10 @@ urlpatterns = [
         views.event_registrations,
         name='event_registrations'
     ),
+
+    path(
+        'dashboard/registration/<int:registration_id>/delete/',
+        views.delete_registration,
+        name='delete_registration'
+    ),
 ]
