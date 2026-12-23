@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Student Registration - EventEase</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #263b80;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        .error {
+            padding: 12px;
+            color: #b00020;
+            background: #ffe5e5;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 5px;
+            background: #263b80;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #192b65;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #263b80;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Edit Student Registration</h2>
+
+    <p class="subtitle">
+        Update student details for {{ registration.event.event_name }}
+    </p>
+
+    {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Student Name</label>
+        <input
+            type="text"
+            name="student_name"
+            value="{{ registration.student_name }}"
+            required
+            maxlength="150"
+        >
+
+        <label>Email Address</label>
+        <input
+            type="email"
+            name="student_email"
+            value="{{ registration.student_email }}"
+            required
+        >
+
+        <label>Phone Number</label>
+        <input
+            type="tel"
+            name="student_phone"
+            value="{{ registration.student_phone }}"
+            pattern="[0-9]{10}"
+            maxlength="10"
+            required
+        >
+
+        <button type="submit">Update Registration</button>
+    </form>
+
+    <a
+        class="back-link"
+        href="{% url 'event_registrations' registration.event.id %}"
+    >
+        Back to Registrations
+    </a>
+
+</div>
+
+</body>
+</html>

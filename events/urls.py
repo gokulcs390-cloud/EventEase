@@ -30,6 +30,12 @@ urlpatterns = [
     ),
 
     path(
+        'dashboard/registration/<int:registration_id>/edit/',
+        views.edit_registration,
+        name='edit_registration'
+    ),
+
+    path(
         'dashboard/registration/<int:registration_id>/delete/',
         views.delete_registration,
         name='delete_registration'

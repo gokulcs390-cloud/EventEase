@@ -166,6 +166,74 @@ def event_registrations(request, event_id):
     )
 
 
+# Admin - Edit Student Registration
+@staff_member_required
+def edit_registration(request, registration_id):
+    registration = get_object_or_404(
+        Registration,
+        id=registration_id
+    )
+
+    if request.method == 'POST':
+        student_name = request.POST.get('student_name', '').strip()
+        student_email = request.POST.get('student_email', '').strip()
+        student_phone = request.POST.get('student_phone', '').strip()
+
+        if not re.fullmatch(r"[A-Za-z][A-Za-z .'-]{1,149}", student_name):
+            return render(request, 'events/edit_registration.html', {
+                'registration': registration,
+                'error': 'Please enter a valid name.'
+            })
+
+        try:
+            validate_email(student_email)
+        except ValidationError:
+            return render(request, 'events/edit_registration.html', {
+                'registration': registration,
+                'error': 'Please enter a valid email address.'
+            })
+
+        if not re.fullmatch(r'[0-9]{10}', student_phone):
+            return render(request, 'events/edit_registration.html', {
+                'registration': registration,
+                'error': 'Phone number must contain exactly 10 digits.'
+            })
+
+        duplicate_email = Registration.objects.filter(
+            event=registration.event,
+            student_email=student_email
+        ).exclude(id=registration.id).exists()
+
+        if duplicate_email:
+            return render(request, 'events/edit_registration.html', {
+                'registration': registration,
+                'error': 'Another student has already used this email.'
+            })
+
+        registration.student_name = student_name
+        registration.student_email = student_email
+        registration.student_phone = student_phone
+        registration.save()
+
+        messages.success(
+            request,
+            'Student registration updated successfully!'
+        )
+
+        return redirect(
+            'event_registrations',
+            event_id=registration.event_id
+        )
+
+    return render(
+        request,
+        'events/edit_registration.html',
+        {
+            'registration': registration
+        }
+    )
+
+
 # Admin - Delete Student Registration
 @staff_member_required
 def delete_registration(request, registration_id):
