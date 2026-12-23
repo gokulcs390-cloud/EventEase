@@ -1,5 +1,6 @@
 
 from django.shortcuts import render, redirect
+from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 
 from .models import Event, Registration
@@ -19,7 +20,6 @@ def event_list(request):
 
     for event in events:
         registered_count = event.registrations.count()
-
         available_seats = event.total_seats - registered_count
 
         event_data.append({
@@ -46,7 +46,6 @@ def register_event(request, event_id):
         student_email = request.POST.get('student_email')
         student_phone = request.POST.get('student_phone')
 
-        # Check duplicate registration
         existing_registration = Registration.objects.filter(
             event=event,
             student_email=student_email
@@ -62,7 +61,6 @@ def register_event(request, event_id):
                 }
             )
 
-        # Check available seats
         registered_count = event.registrations.count()
         available_seats = event.total_seats - registered_count
 
@@ -76,12 +74,16 @@ def register_event(request, event_id):
                 }
             )
 
-        # Save registration
         Registration.objects.create(
             event=event,
             student_name=student_name,
             student_email=student_email,
             student_phone=student_phone
+        )
+
+        messages.success(
+            request,
+            'Registration successful! Thank you for registering.'
         )
 
         return redirect('event_list')
@@ -93,21 +95,17 @@ def register_event(request, event_id):
     )
 
 
-# Admin Dashboard - Staff Access Only
 @staff_member_required
 def admin_dashboard(request):
     total_events = Event.objects.count()
-
     total_registrations = Registration.objects.count()
 
-    # Get all events
     events = Event.objects.all().order_by('event_date')
 
     event_data = []
 
     for event in events:
         registered_count = event.registrations.count()
-
         available_seats = event.total_seats - registered_count
 
         event_data.append({
