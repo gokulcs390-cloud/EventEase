@@ -2,6 +2,9 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+import re
 
 from .models import Event, Registration
 
@@ -42,10 +45,57 @@ def register_event(request, event_id):
     event = Event.objects.get(id=event_id)
 
     if request.method == 'POST':
-        student_name = request.POST.get('student_name')
-        student_email = request.POST.get('student_email')
-        student_phone = request.POST.get('student_phone')
+        student_name = request.POST.get(
+            'student_name', ''
+        ).strip()
 
+        student_email = request.POST.get(
+            'student_email', ''
+        ).strip()
+
+        student_phone = request.POST.get(
+            'student_phone', ''
+        ).strip()
+
+        # Name validation
+        if not re.fullmatch(
+            r"[A-Za-z][A-Za-z .'-]{1,149}",
+            student_name
+        ):
+            return render(
+                request,
+                'events/register.html',
+                {
+                    'event': event,
+                    'error': 'Please enter a valid name.'
+                }
+            )
+
+        # Email validation
+        try:
+            validate_email(student_email)
+        except ValidationError:
+            return render(
+                request,
+                'events/register.html',
+                {
+                    'event': event,
+                    'error': 'Please enter a valid email address.'
+                }
+            )
+
+        # Phone validation
+        if not re.fullmatch(r'[0-9]{10}', student_phone):
+            return render(
+                request,
+                'events/register.html',
+                {
+                    'event': event,
+                    'error': 'Phone number must contain exactly 10 digits.'
+                }
+            )
+
+        # Check duplicate registration
         existing_registration = Registration.objects.filter(
             event=event,
             student_email=student_email
@@ -61,6 +111,7 @@ def register_event(request, event_id):
                 }
             )
 
+        # Check available seats
         registered_count = event.registrations.count()
         available_seats = event.total_seats - registered_count
 
@@ -74,6 +125,7 @@ def register_event(request, event_id):
                 }
             )
 
+        # Save registration
         Registration.objects.create(
             event=event,
             student_name=student_name,
