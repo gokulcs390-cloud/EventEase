@@ -92,6 +92,20 @@
             text-align: center;
             padding: 20px;
         }
+
+        .view-btn {
+            display: inline-block;
+            background-color: #198754;
+            color: white;
+            padding: 9px 14px;
+            text-decoration: none;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+
+        .view-btn:hover {
+            background-color: #146c43;
+        }
     </style>
 </head>
 
@@ -132,6 +146,7 @@
                         <th>Total Seats</th>
                         <th>Registered</th>
                         <th>Available Seats</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
 
@@ -149,12 +164,21 @@
                         <td>{{ item.registered_count }}</td>
 
                         <td>{{ item.available_seats }}</td>
+
+                        <td>
+                            <a
+                                href="{% url 'event_registrations' item.event.id %}"
+                                class="view-btn"
+                            >
+                                View Registrations
+                            </a>
+                        </td>
                     </tr>
 
                     {% empty %}
 
                     <tr>
-                        <td colspan="5" class="no-events">
+                        <td colspan="6" class="no-events">
                             No Events Available
                         </td>
                     </tr>

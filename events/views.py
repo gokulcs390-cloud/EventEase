@@ -11,13 +11,10 @@ from .models import Event, Registration
 
 def event_list(request):
     search_query = request.GET.get('search', '')
-
     events = Event.objects.all().order_by('event_date')
 
     if search_query:
-        events = events.filter(
-            event_name__icontains=search_query
-        )
+        events = events.filter(event_name__icontains=search_query)
 
     event_data = []
 
@@ -41,7 +38,6 @@ def event_list(request):
     )
 
 
-# Event Details Page
 def event_detail(request, event_id):
     event = get_object_or_404(Event, id=event_id)
 
@@ -63,87 +59,50 @@ def register_event(request, event_id):
     event = get_object_or_404(Event, id=event_id)
 
     if request.method == 'POST':
-        student_name = request.POST.get(
-            'student_name', ''
-        ).strip()
+        student_name = request.POST.get('student_name', '').strip()
+        student_email = request.POST.get('student_email', '').strip()
+        student_phone = request.POST.get('student_phone', '').strip()
 
-        student_email = request.POST.get(
-            'student_email', ''
-        ).strip()
+        if not re.fullmatch(r"[A-Za-z][A-Za-z .'-]{1,149}", student_name):
+            return render(request, 'events/register.html', {
+                'event': event,
+                'error': 'Please enter a valid name.'
+            })
 
-        student_phone = request.POST.get(
-            'student_phone', ''
-        ).strip()
-
-        # Name validation
-        if not re.fullmatch(
-            r"[A-Za-z][A-Za-z .'-]{1,149}",
-            student_name
-        ):
-            return render(
-                request,
-                'events/register.html',
-                {
-                    'event': event,
-                    'error': 'Please enter a valid name.'
-                }
-            )
-
-        # Email validation
         try:
             validate_email(student_email)
         except ValidationError:
-            return render(
-                request,
-                'events/register.html',
-                {
-                    'event': event,
-                    'error': 'Please enter a valid email address.'
-                }
-            )
+            return render(request, 'events/register.html', {
+                'event': event,
+                'error': 'Please enter a valid email address.'
+            })
 
-        # Phone validation
         if not re.fullmatch(r'[0-9]{10}', student_phone):
-            return render(
-                request,
-                'events/register.html',
-                {
-                    'event': event,
-                    'error': 'Phone number must contain exactly 10 digits.'
-                }
-            )
+            return render(request, 'events/register.html', {
+                'event': event,
+                'error': 'Phone number must contain exactly 10 digits.'
+            })
 
-        # Check duplicate registration
         existing_registration = Registration.objects.filter(
             event=event,
             student_email=student_email
         ).exists()
 
         if existing_registration:
-            return render(
-                request,
-                'events/register.html',
-                {
-                    'event': event,
-                    'error': 'You have already registered for this event.'
-                }
-            )
+            return render(request, 'events/register.html', {
+                'event': event,
+                'error': 'You have already registered for this event.'
+            })
 
-        # Check available seats
         registered_count = event.registrations.count()
         available_seats = event.total_seats - registered_count
 
         if available_seats <= 0:
-            return render(
-                request,
-                'events/register.html',
-                {
-                    'event': event,
-                    'error': 'Sorry! All seats are booked.'
-                }
-            )
+            return render(request, 'events/register.html', {
+                'event': event,
+                'error': 'Sorry! All seats are booked.'
+            })
 
-        # Save registration
         Registration.objects.create(
             event=event,
             student_name=student_name,
@@ -158,21 +117,15 @@ def register_event(request, event_id):
 
         return redirect('event_list')
 
-    return render(
-        request,
-        'events/register.html',
-        {'event': event}
-    )
+    return render(request, 'events/register.html', {'event': event})
 
 
-# Admin Dashboard - Staff Access Only
 @staff_member_required
 def admin_dashboard(request):
     total_events = Event.objects.count()
     total_registrations = Registration.objects.count()
 
     events = Event.objects.all().order_by('event_date')
-
     event_data = []
 
     for event in events:
@@ -192,5 +145,22 @@ def admin_dashboard(request):
             'total_events': total_events,
             'total_registrations': total_registrations,
             'event_data': event_data
+        }
+    )
+
+
+# Admin - View Student Registrations
+@staff_member_required
+def event_registrations(request, event_id):
+    event = get_object_or_404(Event, id=event_id)
+
+    registrations = event.registrations.all().order_by('-registered_at')
+
+    return render(
+        request,
+        'events/registrations.html',
+        {
+            'event': event,
+            'registrations': registrations
         }
     )
