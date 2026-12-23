@@ -1,5 +1,5 @@
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.validators import validate_email
@@ -41,8 +41,26 @@ def event_list(request):
     )
 
 
+# Event Details Page
+def event_detail(request, event_id):
+    event = get_object_or_404(Event, id=event_id)
+
+    registered_count = event.registrations.count()
+    available_seats = event.total_seats - registered_count
+
+    return render(
+        request,
+        'events/event_detail.html',
+        {
+            'event': event,
+            'registered_count': registered_count,
+            'available_seats': available_seats
+        }
+    )
+
+
 def register_event(request, event_id):
-    event = Event.objects.get(id=event_id)
+    event = get_object_or_404(Event, id=event_id)
 
     if request.method == 'POST':
         student_name = request.POST.get(
@@ -147,6 +165,7 @@ def register_event(request, event_id):
     )
 
 
+# Admin Dashboard - Staff Access Only
 @staff_member_required
 def admin_dashboard(request):
     total_events = Event.objects.count()

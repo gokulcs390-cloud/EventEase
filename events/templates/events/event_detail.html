@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ event.event_name }} - EventEase</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #222;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #242b64;
+            margin-bottom: 20px;
+        }
+
+        .description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .detail {
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail strong {
+            color: #242b64;
+        }
+
+        .register-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 13px 25px;
+            background: #242b64;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .register-btn:hover {
+            background: #39459a;
+        }
+
+        .back {
+            display: block;
+            margin-top: 20px;
+            color: #242b64;
+            text-decoration: none;
+        }
+
+        .full {
+            color: #b00020;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>{{ event.event_name }}</h1>
+
+        <p class="description">
+            {{ event.description }}
+        </p>
+
+        <div class="detail">
+            <strong>Date:</strong>
+            {{ event.event_date }}
+        </div>
+
+        <div class="detail">
+            <strong>Time:</strong>
+            {{ event.event_time }}
+        </div>
+
+        <div class="detail">
+            <strong>Venue:</strong>
+            {{ event.venue }}
+        </div>
+
+        <div class="detail">
+            <strong>Total Seats:</strong>
+            {{ event.total_seats }}
+        </div>
+
+        <div class="detail">
+            <strong>Registered:</strong>
+            {{ registered_count }}
+        </div>
+
+        <div class="detail">
+            <strong>Available Seats:</strong>
+            {{ available_seats }}
+        </div>
+
+        {% if available_seats > 0 %}
+
+            <a
+                href="{% url 'register_event' event.id %}"
+                class="register-btn"
+            >
+                Register Now
+            </a>
+
+        {% else %}
+
+            <p class="full">
+                Sorry! All seats are booked.
+            </p>
+
+        {% endif %}
+
+        <a href="/" class="back">
+            Back to Events
+        </a>
+
+    </div>
+
+</body>
+</html>

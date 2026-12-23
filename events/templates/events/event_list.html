@@ -91,14 +91,32 @@
             color: #555;
         }
 
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .details-btn,
         .register-btn {
             display: inline-block;
-            margin-top: 15px;
             padding: 12px 22px;
-            background: #242b64;
             color: white;
             text-decoration: none;
             border-radius: 6px;
+        }
+
+        .details-btn {
+            background: #39459a;
+        }
+
+        .details-btn:hover {
+            background: #242b64;
+        }
+
+        .register-btn {
+            background: #242b64;
         }
 
         .register-btn:hover {
@@ -195,20 +213,33 @@
                     {{ item.available_seats }}
                 </p>
 
-                {% if item.available_seats > 0 %}
+                <div class="button-group">
 
                     <a
-                        href="{% url 'register_event' item.event.id %}"
-                        class="register-btn"
+                        href="{% url 'event_detail' item.event.id %}"
+                        class="details-btn"
                     >
-                        Register Now
+                        View Details
                     </a>
 
-                {% else %}
+                    {% if item.available_seats > 0 %}
 
-                    <p><strong>Sorry! All Seats Booked.</strong></p>
+                        <a
+                            href="{% url 'register_event' item.event.id %}"
+                            class="register-btn"
+                        >
+                            Register Now
+                        </a>
 
-                {% endif %}
+                    {% else %}
+
+                        <span>
+                            Sorry! All Seats Booked.
+                        </span>
+
+                    {% endif %}
+
+                </div>
 
             </div>
 
