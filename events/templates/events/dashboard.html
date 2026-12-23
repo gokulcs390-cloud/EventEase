@@ -106,6 +106,28 @@
         .view-btn:hover {
             background-color: #146c43;
         }
+
+        .add-btn {
+            display: inline-block;
+            background-color: #198754;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .add-btn:hover {
+            background-color: #146c43;
+        }
+
+        .success-message {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
     </style>
 </head>
 
@@ -117,6 +139,19 @@
     </header>
 
     <div class="container">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="success-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Add New Event Button -->
+        <a href="{% url 'add_event' %}" class="add-btn">
+            + Add New Event
+        </a>
 
         <!-- Dashboard Summary -->
         <div class="dashboard-cards">

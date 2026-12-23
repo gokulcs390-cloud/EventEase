@@ -24,6 +24,12 @@ urlpatterns = [
     ),
 
     path(
+        'dashboard/event/add/',
+        views.add_event,
+        name='add_event'
+    ),
+
+    path(
         'dashboard/event/<int:event_id>/registrations/',
         views.event_registrations,
         name='event_registrations'

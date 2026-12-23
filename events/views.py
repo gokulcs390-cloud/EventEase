@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
+from datetime import date
 import re
 
 from .models import Event, Registration
@@ -149,6 +150,60 @@ def admin_dashboard(request):
     )
 
 
+# Admin - Add New Event
+@staff_member_required
+def add_event(request):
+    if request.method == 'POST':
+        event_name = request.POST.get('event_name', '').strip()
+        description = request.POST.get('description', '').strip()
+        event_date = request.POST.get('event_date', '').strip()
+        event_time = request.POST.get('event_time', '').strip()
+        venue = request.POST.get('venue', '').strip()
+        total_seats = request.POST.get('total_seats', '').strip()
+
+        if not event_name or not description or not event_date or not event_time or not venue or not total_seats:
+            return render(request, 'events/add_event.html', {
+                'error': 'Please fill in all fields.'
+            })
+
+        if len(event_name) > 200 or len(venue) > 200:
+            return render(request, 'events/add_event.html', {
+                'error': 'Event name and venue must not exceed 200 characters.'
+            })
+
+        try:
+            parsed_date = date.fromisoformat(event_date)
+            parsed_seats = int(total_seats)
+        except (ValueError, TypeError):
+            return render(request, 'events/add_event.html', {
+                'error': 'Please enter a valid date and seat count.'
+            })
+
+        if parsed_date < date.today():
+            return render(request, 'events/add_event.html', {
+                'error': 'Event date cannot be in the past.'
+            })
+
+        if parsed_seats <= 0:
+            return render(request, 'events/add_event.html', {
+                'error': 'Total seats must be greater than zero.'
+            })
+
+        Event.objects.create(
+            event_name=event_name,
+            description=description,
+            event_date=event_date,
+            event_time=event_time,
+            venue=venue,
+            total_seats=parsed_seats
+        )
+
+        messages.success(request, 'New event added successfully!')
+        return redirect('admin_dashboard')
+
+    return render(request, 'events/add_event.html')
+
+
 # Admin - View Student Registrations
 @staff_member_required
 def event_registrations(request, event_id):
@@ -237,7 +292,6 @@ def edit_registration(request, registration_id):
 # Admin - Delete Student Registration
 @staff_member_required
 def delete_registration(request, registration_id):
-
     if request.method == 'POST':
         registration = get_object_or_404(
             Registration,
@@ -245,7 +299,6 @@ def delete_registration(request, registration_id):
         )
 
         event_id = registration.event_id
-
         registration.delete()
 
         messages.success(

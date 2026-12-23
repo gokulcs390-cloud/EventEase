@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Event - EventEase</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #263b80;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .error {
+            background: #ffe5e5;
+            color: #b00020;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #263b80;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #192b65;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #263b80;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Add New Event</h2>
+
+    {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Event Name</label>
+        <input
+            type="text"
+            name="event_name"
+            maxlength="200"
+            required
+        >
+
+        <label>Description</label>
+        <textarea
+            name="description"
+            required
+        ></textarea>
+
+        <label>Event Date</label>
+        <input
+            type="date"
+            name="event_date"
+            min="{% now 'Y-m-d' %}"
+            required
+        >
+
+        <label>Event Time</label>
+        <input
+            type="time"
+            name="event_time"
+            required
+        >
+
+        <label>Venue</label>
+        <input
+            type="text"
+            name="venue"
+            maxlength="200"
+            required
+        >
+
+        <label>Total Seats</label>
+        <input
+            type="number"
+            name="total_seats"
+            min="1"
+            required
+        >
+
+        <button type="submit" class="submit-btn">
+            Add Event
+        </button>
+    </form>
+
+    <a href="{% url 'admin_dashboard' %}" class="back-link">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>
