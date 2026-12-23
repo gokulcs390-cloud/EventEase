@@ -1,0 +1,127 @@
+
+from django.shortcuts import render, redirect
+from django.contrib.admin.views.decorators import staff_member_required
+
+from .models import Event, Registration
+
+
+def event_list(request):
+    search_query = request.GET.get('search', '')
+
+    events = Event.objects.all().order_by('event_date')
+
+    if search_query:
+        events = events.filter(
+            event_name__icontains=search_query
+        )
+
+    event_data = []
+
+    for event in events:
+        registered_count = event.registrations.count()
+
+        available_seats = event.total_seats - registered_count
+
+        event_data.append({
+            'event': event,
+            'registered_count': registered_count,
+            'available_seats': available_seats
+        })
+
+    return render(
+        request,
+        'events/event_list.html',
+        {
+            'event_data': event_data,
+            'search_query': search_query
+        }
+    )
+
+
+def register_event(request, event_id):
+    event = Event.objects.get(id=event_id)
+
+    if request.method == 'POST':
+        student_name = request.POST.get('student_name')
+        student_email = request.POST.get('student_email')
+        student_phone = request.POST.get('student_phone')
+
+        # Check duplicate registration
+        existing_registration = Registration.objects.filter(
+            event=event,
+            student_email=student_email
+        ).exists()
+
+        if existing_registration:
+            return render(
+                request,
+                'events/register.html',
+                {
+                    'event': event,
+                    'error': 'You have already registered for this event.'
+                }
+            )
+
+        # Check available seats
+        registered_count = event.registrations.count()
+        available_seats = event.total_seats - registered_count
+
+        if available_seats <= 0:
+            return render(
+                request,
+                'events/register.html',
+                {
+                    'event': event,
+                    'error': 'Sorry! All seats are booked.'
+                }
+            )
+
+        # Save registration
+        Registration.objects.create(
+            event=event,
+            student_name=student_name,
+            student_email=student_email,
+            student_phone=student_phone
+        )
+
+        return redirect('event_list')
+
+    return render(
+        request,
+        'events/register.html',
+        {'event': event}
+    )
+
+
+# Admin Dashboard - Staff Access Only
+@staff_member_required
+def admin_dashboard(request):
+    total_events = Event.objects.count()
+
+    total_registrations = Registration.objects.count()
+
+    # Get all events
+    events = Event.objects.all().order_by('event_date')
+
+    event_data = []
+
+    for event in events:
+        registered_count = event.registrations.count()
+
+        available_seats = event.total_seats - registered_count
+
+        event_data.append({
+            'event': event,
+            'registered_count': registered_count,
+            'available_seats': available_seats
+        })
+
+    return render(
+        request,
+        'events/dashboard.html',
+        {
+            'total_events': total_events,
+            'total_registrations': total_registrations,
+            'event_data': event_data
+        }
+    )

@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EventEase - Upcoming Events</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #222;
+        }
+
+        header {
+            background: #242b64;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin-bottom: 8px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        .container h2 {
+            margin-bottom: 25px;
+            color: #242b64;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .search-form input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .search-form button {
+            padding: 12px 20px;
+            background: #242b64;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .event-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .event-card h3 {
+            color: #242b64;
+            margin-bottom: 12px;
+        }
+
+        .event-card p {
+            margin: 9px 0;
+            color: #555;
+        }
+
+        .register-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 22px;
+            background: #242b64;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .register-btn:hover {
+            background: #39459a;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>EventEase</h1>
+        <p>Discover and Register for Upcoming Events</p>
+    </header>
+
+    <div class="container">
+
+        <h2>Upcoming Events</h2>
+
+        <!-- Event Search -->
+        <form method="GET" class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search events..."
+                value="{{ search_query }}"
+            >
+
+            <button type="submit">
+                Search
+            </button>
+
+        </form>
+
+        <!-- Event List -->
+        {% for item in event_data %}
+
+            <div class="event-card">
+
+                <h3>{{ item.event.event_name }}</h3>
+
+                <p>{{ item.event.description }}</p>
+
+                <p>
+                    <strong>Date:</strong>
+                    {{ item.event.event_date }}
+                </p>
+
+                <p>
+                    <strong>Time:</strong>
+                    {{ item.event.event_time }}
+                </p>
+
+                <p>
+                    <strong>Venue:</strong>
+                    {{ item.event.venue }}
+                </p>
+
+                <p>
+                    <strong>Total Seats:</strong>
+                    {{ item.event.total_seats }}
+                </p>
+
+                <p>
+                    <strong>Registered:</strong>
+                    {{ item.registered_count }}
+                </p>
+
+                <p>
+                    <strong>Available Seats:</strong>
+                    {{ item.available_seats }}
+                </p>
+
+                {% if item.available_seats > 0 %}
+
+                    <a
+                        href="{% url 'register_event' item.event.id %}"
+                        class="register-btn"
+                    >
+                        Register Now
+                    </a>
+
+                {% else %}
+
+                    <p><strong>Sorry! All Seats Booked.</strong></p>
+
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty">
+                <h3>No Events Available</h3>
+                <p>Please check again later.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <footer>
+        <p>© 2026 EventEase. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>

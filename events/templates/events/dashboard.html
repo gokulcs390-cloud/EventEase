@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EventEase - Admin Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #263b80;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            width: 90%;
+            margin: 40px auto;
+        }
+
+        .dashboard-cards {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background-color: white;
+            padding: 25px;
+            flex: 1;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #263b80;
+        }
+
+        .card p {
+            font-size: 35px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .table-container {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #263b80;
+            color: white;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            background-color: #263b80;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .no-events {
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>EventEase Admin Dashboard</h1>
+        <p>Manage Your Events and Registrations</p>
+    </header>
+
+    <div class="container">
+
+        <!-- Dashboard Summary -->
+        <div class="dashboard-cards">
+
+            <div class="card">
+                <h2>Total Events</h2>
+                <p>{{ total_events }}</p>
+            </div>
+
+            <div class="card">
+                <h2>Total Registrations</h2>
+                <p>{{ total_registrations }}</p>
+            </div>
+
+        </div>
+
+        <!-- Event Details Table -->
+        <div class="table-container">
+
+            <h2>Event Details</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event Name</th>
+                        <th>Event Date</th>
+                        <th>Total Seats</th>
+                        <th>Registered</th>
+                        <th>Available Seats</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in event_data %}
+
+                    <tr>
+                        <td>{{ item.event.event_name }}</td>
+
+                        <td>{{ item.event.event_date }}</td>
+
+                        <td>{{ item.event.total_seats }}</td>
+
+                        <td>{{ item.registered_count }}</td>
+
+                        <td>{{ item.available_seats }}</td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="no-events">
+                            No Events Available
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <a href="{% url 'event_list' %}" class="back-link">
+            Back to Events
+        </a>
+
+    </div>
+
+</body>
+</html>
