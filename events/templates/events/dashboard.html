@@ -145,6 +145,7 @@
         .search-form {
             display: flex;
             gap: 8px;
+            flex-wrap: wrap;
         }
 
         .search-form input {
@@ -325,6 +326,29 @@
             color: #777;
         }
 
+        /* Sorting Styles */
+
+        .sorting-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .sorting-section label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .sorting-section select {
+            padding: 10px 14px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
         /* Pagination Styles */
 
         .pagination {
@@ -482,9 +506,17 @@
 
         <form method="GET" class="search-form">
 
-            {% if date_filter != 'all' %}
-                <input type="hidden" name="date_filter" value="{{ date_filter }}">
-            {% endif %}
+            <input
+                type="hidden"
+                name="date_filter"
+                value="{{ date_filter }}"
+            >
+
+            <input
+                type="hidden"
+                name="sort_by"
+                value="{{ sort_by }}"
+            >
 
             <input
                 type="text"
@@ -498,7 +530,10 @@
             </button>
 
             {% if search_query %}
-                <a href="?date_filter={{ date_filter }}" class="clear-btn">
+                <a
+                    href="?date_filter={{ date_filter }}&sort_by={{ sort_by }}"
+                    class="clear-btn"
+                >
                     Clear
                 </a>
             {% endif %}
@@ -514,28 +549,28 @@
         <div class="filter-buttons">
 
             <a
-                href="?date_filter=all{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                href="?date_filter=all&sort_by={{ sort_by }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
                 class="filter-btn {% if date_filter == 'all' %}active{% endif %}"
             >
                 All Events
             </a>
 
             <a
-                href="?date_filter=today{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                href="?date_filter=today&sort_by={{ sort_by }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
                 class="filter-btn {% if date_filter == 'today' %}active{% endif %}"
             >
                 Today
             </a>
 
             <a
-                href="?date_filter=upcoming{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                href="?date_filter=upcoming&sort_by={{ sort_by }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
                 class="filter-btn {% if date_filter == 'upcoming' %}active{% endif %}"
             >
                 Upcoming
             </a>
 
             <a
-                href="?date_filter=past{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                href="?date_filter=past&sort_by={{ sort_by }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
                 class="filter-btn {% if date_filter == 'past' %}active{% endif %}"
             >
                 Past
@@ -562,6 +597,50 @@
     <div class="section">
 
         <h2>Event Details & Registration Summary</h2>
+
+        <!-- Event Sorting -->
+
+        <form method="GET" class="sorting-section">
+
+            <input
+                type="hidden"
+                name="search"
+                value="{{ search_query }}"
+            >
+
+            <input
+                type="hidden"
+                name="date_filter"
+                value="{{ date_filter }}"
+            >
+
+            <label for="sort_by">
+                Sort Events by Date:
+            </label>
+
+            <select
+                name="sort_by"
+                id="sort_by"
+                onchange="this.form.submit()"
+            >
+
+                <option
+                    value="oldest"
+                    {% if sort_by == 'oldest' %}selected{% endif %}
+                >
+                    Oldest First
+                </option>
+
+                <option
+                    value="newest"
+                    {% if sort_by == 'newest' %}selected{% endif %}
+                >
+                    Newest First
+                </option>
+
+            </select>
+
+        </form>
 
         <div class="table-wrapper">
 
@@ -690,7 +769,7 @@
                 {% if page_obj.has_previous %}
 
                     <a
-                        href="?page={{ page_obj.previous_page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}"
+                        href="?page={{ page_obj.previous_page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}"
                         class="page-link"
                     >
                         Previous
@@ -707,7 +786,7 @@
                 {% for page_number in page_obj.paginator.page_range %}
 
                     <a
-                        href="?page={{ page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}"
+                        href="?page={{ page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}"
                         class="page-link {% if page_obj.number == page_number %}active{% endif %}"
                     >
                         {{ page_number }}
@@ -718,7 +797,7 @@
                 {% if page_obj.has_next %}
 
                     <a
-                        href="?page={{ page_obj.next_page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}"
+                        href="?page={{ page_obj.next_page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}"
                         class="page-link"
                     >
                         Next

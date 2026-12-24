@@ -131,6 +131,12 @@ def admin_dashboard(request):
     search_query = request.GET.get('search', '').strip()
     date_filter = request.GET.get('date_filter', 'all')
 
+    # Date sorting option
+    sort_by = request.GET.get('sort_by', 'oldest')
+
+    if sort_by not in ['oldest', 'newest']:
+        sort_by = 'oldest'
+
     today = date.today()
 
     total_events = Event.objects.count()
@@ -154,7 +160,7 @@ def admin_dashboard(request):
         if available_seats <= 0:
             full_events += 1
 
-    events = Event.objects.all().order_by('event_date')
+    events = Event.objects.all()
 
     if search_query:
         events = events.filter(
@@ -197,13 +203,13 @@ def admin_dashboard(request):
             'available_seats': available_seats
         })
 
+    # Sort events by date
     event_data.sort(
-        key=lambda item: (
-            -item['registration_percentage'],
-            item['event'].event_date
-        )
+        key=lambda item: item['event'].event_date,
+        reverse=(sort_by == 'newest')
     )
 
+    # Chart sorting remains based on registration percentage
     chart_data.sort(
         key=lambda item: (
             -(
@@ -239,7 +245,8 @@ def admin_dashboard(request):
             'page_obj': page_obj,
             'chart_data': chart_data,
             'search_query': search_query,
-            'date_filter': date_filter
+            'date_filter': date_filter,
+            'sort_by': sort_by
         }
     )
 
