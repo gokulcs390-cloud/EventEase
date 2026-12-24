@@ -1,7 +1,9 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.admin.views.decorators import (
+    staff_member_required as django_staff_member_required
+)
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
@@ -11,6 +13,14 @@ import re
 import csv
 
 from .models import Event, Registration
+
+
+# Custom Admin Permission Decorator
+def staff_member_required(view_func):
+    return django_staff_member_required(
+        view_func,
+        login_url='student_login'
+    )
 
 
 def event_list(request):

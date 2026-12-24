@@ -4,156 +4,253 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Event - EventEase</title>
+
+    <title>Edit Registration - EventEase</title>
 
     <style>
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
         body {
             font-family: Arial, sans-serif;
-            background-color: #f4f6f9;
-            margin: 0;
-            padding: 30px 15px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e8efff, #f5f7ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px 15px;
         }
 
         .container {
-            max-width: 650px;
-            margin: auto;
+            width: 100%;
+            max-width: 520px;
             background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+            padding: 38px;
+            border-radius: 17px;
+            box-shadow: 0 10px 35px rgba(36, 43, 100, 0.12);
         }
 
-        h1 {
+        .logo {
             text-align: center;
-            color: #263b80;
+            color: #242b64;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            font-size: 14px;
             margin-bottom: 25px;
+        }
+
+        .event-box {
+            background: #eef2ff;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .event-label {
+            color: #777;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+
+        .event-name {
+            color: #293b91;
+            font-size: 17px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
         }
 
         label {
             display: block;
-            margin-top: 15px;
-            margin-bottom: 7px;
+            margin-bottom: 8px;
+            font-size: 14px;
             font-weight: bold;
             color: #333;
         }
 
-        input, textarea {
+        input {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            padding: 13px 14px;
+            border: 1px solid #d5d9e2;
+            border-radius: 8px;
             font-size: 15px;
+            outline: none;
+            transition: 0.3s;
         }
 
-        textarea {
-            min-height: 100px;
-            resize: vertical;
+        input:focus {
+            border-color: #3949ab;
+            box-shadow: 0 0 0 3px rgba(57, 73, 171, 0.1);
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #b00020;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border: 1px solid #ffcaca;
         }
 
         button {
             width: 100%;
-            padding: 13px;
-            margin-top: 25px;
-            background-color: #263b80;
+            padding: 14px;
+            margin-top: 8px;
+            background: linear-gradient(135deg, #242b64, #3949ab);
             color: white;
             border: none;
-            border-radius: 5px;
+            border-radius: 9px;
             font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
+            transition: 0.3s;
         }
 
         button:hover {
-            background-color: #1b2b60;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(36, 43, 100, 0.2);
         }
 
         .back-link {
             display: block;
             text-align: center;
-            margin-top: 18px;
-            color: #263b80;
+            margin-top: 22px;
+            color: #3949ab;
             text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
         }
 
-        .error {
-            background: #ffe5e5;
-            color: #b00020;
-            padding: 12px;
-            border-radius: 5px;
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            margin-top: 27px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 25px 20px;
+            }
+
+            .logo {
+                font-size: 25px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="container">
+    <div class="container">
 
-    <h1>Edit Event</h1>
+        <h1 class="logo">EventEase</h1>
 
-    {% if error %}
-        <p class="error">{{ error }}</p>
-    {% endif %}
+        <p class="subtitle">
+            Update student registration details
+        </p>
 
-    <form method="POST">
-        {% csrf_token %}
+        <div class="event-box">
+            <p class="event-label">Event Name</p>
 
-        <label>Event Name</label>
-        <input
-            type="text"
-            name="event_name"
-            value="{{ event.event_name }}"
-            maxlength="200"
-            required
+            <p class="event-name">
+                {{ registration.event.event_name }}
+            </p>
+        </div>
+
+        {% if error %}
+            <div class="error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="student_name">Student Name</label>
+
+                <input
+                    type="text"
+                    id="student_name"
+                    name="student_name"
+                    value="{{ registration.student_name }}"
+                    maxlength="150"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="student_email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="student_email"
+                    name="student_email"
+                    value="{{ registration.student_email }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="student_phone">Phone Number</label>
+
+                <input
+                    type="tel"
+                    id="student_phone"
+                    name="student_phone"
+                    value="{{ registration.student_phone }}"
+                    minlength="10"
+                    maxlength="10"
+                    pattern="[0-9]{10}"
+                    title="Enter exactly 10 digits."
+                    required
+                >
+            </div>
+
+            <button type="submit">
+                Update Registration
+            </button>
+
+        </form>
+
+        <a
+            href="{% url 'event_registrations' registration.event.id %}"
+            class="back-link"
         >
+            ← Back to Student Registrations
+        </a>
 
-        <label>Description</label>
-        <textarea name="description" required>{{ event.description }}</textarea>
+        <p class="footer">
+            © 2026 EventEase. All Rights Reserved.
+        </p>
 
-        <label>Event Date</label>
-        <input
-            type="date"
-            name="event_date"
-            value="{{ event.event_date|date:'Y-m-d' }}"
-            required
-        >
-
-        <label>Event Time</label>
-        <input
-            type="time"
-            name="event_time"
-            value="{{ event.event_time|time:'H:i' }}"
-            required
-        >
-
-        <label>Venue</label>
-        <input
-            type="text"
-            name="venue"
-            value="{{ event.venue }}"
-            maxlength="200"
-            required
-        >
-
-        <label>Total Seats</label>
-        <input
-            type="number"
-            name="total_seats"
-            value="{{ event.total_seats }}"
-            min="1"
-            required
-        >
-
-        <button type="submit">Update Event</button>
-    </form>
-
-    <a href="{% url 'admin_dashboard' %}" class="back-link">
-        Back to Dashboard
-    </a>
-
-</div>
+    </div>
 
 </body>
 </html>

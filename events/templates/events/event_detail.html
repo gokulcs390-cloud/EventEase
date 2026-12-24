@@ -16,72 +16,187 @@
 
         body {
             font-family: Arial, sans-serif;
-            background: #f4f6fb;
-            color: #222;
-            padding: 30px;
+            background: linear-gradient(135deg, #e0e7ff, #f1f5f9);
+            color: #334155;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 20px 7%;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+        }
+
+        header h2 {
+            font-size: 26px;
         }
 
         .container {
-            max-width: 750px;
-            margin: 30px auto;
+            max-width: 800px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .event-card {
             background: white;
-            padding: 35px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            padding: 38px;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+        }
+
+        .event-label {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 18px;
         }
 
         h1 {
-            color: #242b64;
-            margin-bottom: 20px;
+            color: #1e3a8a;
+            font-size: 30px;
+            margin-bottom: 18px;
+            line-height: 1.3;
         }
 
         .description {
-            color: #555;
-            line-height: 1.6;
-            margin-bottom: 25px;
+            color: #64748b;
+            line-height: 1.8;
+            font-size: 15px;
+            margin-bottom: 28px;
+            white-space: pre-line;
+        }
+
+        .details-heading {
+            color: #1e40af;
+            font-size: 20px;
+            margin-bottom: 10px;
         }
 
         .detail {
-            padding: 14px 0;
-            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 16px 5px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 15px;
         }
 
         .detail strong {
-            color: #242b64;
+            color: #334155;
+        }
+
+        .detail span {
+            color: #475569;
+            text-align: right;
+        }
+
+        .available {
+            color: #15803d !important;
+            font-weight: bold;
         }
 
         .register-btn {
-            display: inline-block;
-            margin-top: 25px;
-            padding: 13px 25px;
-            background: #242b64;
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 25px;
+            background: #2563eb;
             color: white;
             text-decoration: none;
-            border-radius: 6px;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
         }
 
         .register-btn:hover {
-            background: #39459a;
-        }
-
-        .back {
-            display: block;
-            margin-top: 20px;
-            color: #242b64;
-            text-decoration: none;
+            background: #1d4ed8;
+            transform: translateY(-2px);
         }
 
         .full {
-            color: #b00020;
-            margin-top: 20px;
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 15px;
+            margin-top: 25px;
+            border-radius: 8px;
+            text-align: center;
             font-weight: bold;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .back:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #64748b;
+            background: white;
+            margin-top: 45px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 500px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            header h2 {
+                font-size: 23px;
+            }
+
+            .container {
+                margin: 25px auto;
+                padding: 0 14px;
+            }
+
+            .event-card {
+                padding: 25px 18px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .detail {
+                font-size: 14px;
+                padding: 14px 2px;
+            }
+
+            .register-btn {
+                padding: 14px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <div class="container">
+<header>
+    <h2>EventEase</h2>
+</header>
+
+<div class="container">
+
+    <div class="event-card">
+
+        <span class="event-label">EVENT DETAILS</span>
 
         <h1>{{ event.event_name }}</h1>
 
@@ -89,34 +204,39 @@
             {{ event.description }}
         </p>
 
+        <h2 class="details-heading">Event Information</h2>
+
         <div class="detail">
-            <strong>Date:</strong>
-            {{ event.event_date }}
+            <strong>Date</strong>
+            <span>{{ event.event_date }}</span>
         </div>
 
         <div class="detail">
-            <strong>Time:</strong>
-            {{ event.event_time }}
+            <strong>Time</strong>
+            <span>{{ event.event_time }}</span>
         </div>
 
         <div class="detail">
-            <strong>Venue:</strong>
-            {{ event.venue }}
+            <strong>Venue</strong>
+            <span>{{ event.venue }}</span>
         </div>
 
         <div class="detail">
-            <strong>Total Seats:</strong>
-            {{ event.total_seats }}
+            <strong>Total Seats</strong>
+            <span>{{ event.total_seats }}</span>
         </div>
 
         <div class="detail">
-            <strong>Registered:</strong>
-            {{ registered_count }}
+            <strong>Registered Seats</strong>
+            <span>{{ registered_count }}</span>
         </div>
 
         <div class="detail">
-            <strong>Available Seats:</strong>
-            {{ available_seats }}
+            <strong>Available Seats</strong>
+
+            <span class="{% if available_seats > 0 %}available{% endif %}">
+                {{ available_seats }}
+            </span>
         </div>
 
         {% if available_seats > 0 %}
@@ -137,10 +257,16 @@
         {% endif %}
 
         <a href="/" class="back">
-            Back to Events
+            ← Back to Events
         </a>
 
     </div>
+
+</div>
+
+<footer>
+    © 2026 EventEase. All Rights Reserved.
+</footer>
 
 </body>
 </html>

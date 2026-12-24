@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>EventEase - Upcoming Events</title>
+    <title>EventEase - Discover Events</title>
 
     <style>
         * {
@@ -21,25 +21,109 @@
         }
 
         header {
-            background: #242b64;
+            background: #182848;
             color: white;
-            padding: 25px;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: #64b5f6;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            background: #344e7a;
+        }
+
+        nav .signup-link {
+            background: #3498db;
+        }
+
+        nav .signup-link:hover {
+            background: #217dbb;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #182848, #3d5a98);
+            color: white;
+            padding: 75px 20px;
             text-align: center;
         }
 
-        header h1 {
-            margin-bottom: 8px;
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 18px;
+        }
+
+        .hero p {
+            font-size: 17px;
+            color: #e0e8f5;
+            line-height: 1.7;
+        }
+
+        .hero-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 13px 25px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .hero-btn:hover {
+            background: #217dbb;
+            transform: translateY(-2px);
         }
 
         .container {
             width: 90%;
-            max-width: 1100px;
-            margin: 35px auto;
+            max-width: 1150px;
+            margin: 45px auto;
         }
 
-        .container h2 {
-            margin-bottom: 25px;
-            color: #242b64;
+        .section-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section-heading h2 {
+            color: #182848;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .section-heading p {
+            color: #777;
+            line-height: 1.6;
         }
 
         .success-message {
@@ -48,63 +132,131 @@
             padding: 15px;
             border: 1px solid #c3e6cb;
             border-radius: 6px;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
         }
 
         .search-form {
             display: flex;
             gap: 10px;
-            margin-bottom: 25px;
+            max-width: 650px;
+            margin: 0 auto 35px;
         }
 
         .search-form input {
             flex: 1;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid #d5dbe5;
+            border-radius: 7px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .search-form input:focus {
+            border-color: #3498db;
         }
 
         .search-form button {
-            padding: 12px 20px;
-            background: #242b64;
+            padding: 14px 25px;
+            background: #182848;
             color: white;
             border: none;
-            border-radius: 6px;
+            border-radius: 7px;
             cursor: pointer;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .search-form button:hover {
+            background: #344e7a;
+        }
+
+        .event-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
         }
 
         .event-card {
             background: white;
             padding: 25px;
-            margin-bottom: 20px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            border-radius: 12px;
+            border: 1px solid #e5e9f0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 9px 22px rgba(0,0,0,0.10);
         }
 
         .event-card h3 {
-            color: #242b64;
-            margin-bottom: 12px;
+            color: #182848;
+            font-size: 21px;
+            margin-bottom: 14px;
         }
 
-        .event-card p {
+        .event-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .event-info {
+            padding: 12px 0;
+            border-top: 1px solid #edf0f5;
+        }
+
+        .event-info p {
             margin: 9px 0;
             color: #555;
+            font-size: 14px;
+        }
+
+        .event-info strong {
+            color: #263b60;
+        }
+
+        .seat-status {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 5px;
+            background: #e8f5e9;
+            color: #218838;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .full-status {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 5px;
+            background: #ffe5e5;
+            color: #c0392b;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 8px;
         }
 
         .button-group {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
-            margin-top: 15px;
+            margin-top: 20px;
         }
 
         .details-btn,
         .register-btn {
             display: inline-block;
-            padding: 12px 22px;
+            padding: 11px 16px;
             color: white;
             text-decoration: none;
             border-radius: 6px;
+            font-size: 14px;
+            text-align: center;
+            transition: 0.3s;
         }
 
         .details-btn {
@@ -116,102 +268,231 @@
         }
 
         .register-btn {
-            background: #242b64;
+            background: #27ae60;
         }
 
         .register-btn:hover {
-            background: #39459a;
+            background: #1e8449;
         }
 
         .empty {
             background: white;
-            padding: 30px;
+            padding: 45px 20px;
             text-align: center;
-            border-radius: 10px;
+            border-radius: 12px;
+            grid-column: 1 / -1;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .empty h3 {
+            color: #182848;
+            margin-bottom: 10px;
+        }
+
+        .empty p {
+            color: #777;
         }
 
         footer {
+            background: #182848;
+            color: #dce4f2;
             text-align: center;
-            padding: 20px;
-            color: #777;
+            padding: 25px 15px;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                justify-content: center;
+                text-align: center;
+                padding: 18px 5%;
+            }
+
+            nav {
+                justify-content: center;
+            }
+
+            .hero {
+                padding: 55px 18px;
+            }
+
+            .hero h1 {
+                font-size: 30px;
+            }
+
+            .hero p {
+                font-size: 15px;
+            }
+
+            .container {
+                width: 92%;
+                margin: 30px auto;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .search-form button {
+                width: 100%;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <header>
-        <h1>EventEase</h1>
-        <p>Discover and Register for Upcoming Events</p>
-    </header>
+<header>
 
-    <div class="container">
+    <div class="logo">
+        Event<span>Ease</span>
+    </div>
+
+    <nav>
+        <a href="{% url 'event_list' %}">Home</a>
+
+        {% if request.user.is_authenticated %}
+
+            <a href="{% url 'student_dashboard' %}">
+                Dashboard
+            </a>
+
+            <a href="{% url 'student_profile' %}">
+                My Profile
+            </a>
+
+            <form method="POST"
+                  action="{% url 'student_logout' %}"
+                  style="display: inline;">
+                {% csrf_token %}
+                <button type="submit"
+                        style="background: #e74c3c; color: white; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer;">
+                    Logout
+                </button>
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'student_login' %}">Login</a>
+
+            <a href="{% url 'student_signup' %}" class="signup-link">
+                Sign Up
+            </a>
+
+        {% endif %}
+    </nav>
+
+</header>
+
+<section class="hero">
+
+    <h1>Discover Amazing Events</h1>
+
+    <p>
+        Explore exciting events, connect with people,
+        and reserve your seat with EventEase.
+    </p>
+
+    <a href="#events" class="hero-btn">
+        Explore Events
+    </a>
+
+</section>
+
+<div class="container" id="events">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="success-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="section-heading">
 
         <h2>Upcoming Events</h2>
 
-        <!-- Success Messages -->
-        {% if messages %}
-            {% for message in messages %}
-                <div class="success-message">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
+        <p>
+            Find your next experience and register today.
+        </p>
 
-        <!-- Event Search -->
-        <form method="GET" class="search-form">
+    </div>
 
-            <input
-                type="text"
-                name="search"
-                placeholder="Search events..."
-                value="{{ search_query }}"
-            >
+    <form method="GET" class="search-form">
 
-            <button type="submit">
-                Search
-            </button>
+        <input
+            type="text"
+            name="search"
+            placeholder="Search events..."
+            value="{{ search_query }}"
+        >
 
-        </form>
+        <button type="submit">
+            Search
+        </button>
 
-        <!-- Event List -->
+    </form>
+
+    <div class="event-grid">
+
         {% for item in event_data %}
 
             <div class="event-card">
 
                 <h3>{{ item.event.event_name }}</h3>
 
-                <p>{{ item.event.description }}</p>
-
-                <p>
-                    <strong>Date:</strong>
-                    {{ item.event.event_date }}
+                <p class="event-description">
+                    {{ item.event.description }}
                 </p>
 
-                <p>
-                    <strong>Time:</strong>
-                    {{ item.event.event_time }}
-                </p>
+                <div class="event-info">
 
-                <p>
-                    <strong>Venue:</strong>
-                    {{ item.event.venue }}
-                </p>
+                    <p>
+                        <strong>Date:</strong>
+                        {{ item.event.event_date }}
+                    </p>
 
-                <p>
-                    <strong>Total Seats:</strong>
-                    {{ item.event.total_seats }}
-                </p>
+                    <p>
+                        <strong>Time:</strong>
+                        {{ item.event.event_time }}
+                    </p>
 
-                <p>
-                    <strong>Registered:</strong>
-                    {{ item.registered_count }}
-                </p>
+                    <p>
+                        <strong>Venue:</strong>
+                        {{ item.event.venue }}
+                    </p>
 
-                <p>
-                    <strong>Available Seats:</strong>
-                    {{ item.available_seats }}
-                </p>
+                    <p>
+                        <strong>Total Seats:</strong>
+                        {{ item.event.total_seats }}
+                    </p>
+
+                    <p>
+                        <strong>Registered:</strong>
+                        {{ item.registered_count }}
+                    </p>
+
+                    <p>
+                        <strong>Available Seats:</strong>
+                        {{ item.available_seats }}
+                    </p>
+
+                </div>
+
+                {% if item.available_seats > 0 %}
+
+                    <span class="seat-status">
+                        Seats Available
+                    </span>
+
+                {% else %}
+
+                    <span class="full-status">
+                        All Seats Booked
+                    </span>
+
+                {% endif %}
 
                 <div class="button-group">
 
@@ -231,12 +512,6 @@
                             Register Now
                         </a>
 
-                    {% else %}
-
-                        <span>
-                            Sorry! All Seats Booked.
-                        </span>
-
                     {% endif %}
 
                 </div>
@@ -254,9 +529,11 @@
 
     </div>
 
-    <footer>
-        <p>© 2026 EventEase. All Rights Reserved.</p>
-    </footer>
+</div>
+
+<footer>
+    <p>© 2026 EventEase. All Rights Reserved.</p>
+</footer>
 
 </body>
 </html>

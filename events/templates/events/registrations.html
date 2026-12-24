@@ -4,120 +4,198 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Student Registrations - EventEase</title>
 
     <style>
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
         body {
-            margin: 0;
-            padding: 30px;
             font-family: Arial, sans-serif;
-            background: #f4f6f9;
+            background: linear-gradient(135deg, #eef2ff, #f7f9ff);
+            min-height: 100vh;
+            padding: 30px 20px;
+            color: #26324b;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #242b64, #3949ab);
+            color: white;
+            padding: 25px 35px;
+            border-radius: 14px;
+            max-width: 1200px;
+            margin: 0 auto 25px;
+            box-shadow: 0 6px 18px rgba(36, 43, 100, 0.15);
+        }
+
+        .header h1 {
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .header p {
+            color: #dce3ff;
+            font-size: 14px;
         }
 
         .container {
-            max-width: 1100px;
+            max-width: 1200px;
             margin: auto;
             background: white;
             padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
         }
 
-        h1 {
-            color: #243b64;
-            margin-bottom: 10px;
+        .success-message {
+            background: #e1f5e9;
+            color: #176b3a;
+            padding: 14px 16px;
+            border-radius: 9px;
+            margin-bottom: 18px;
+            border: 1px solid #bce5cb;
+            font-size: 14px;
         }
 
         .event-info {
-            color: #555;
+            background: #f1f4ff;
+            padding: 20px;
+            border-radius: 11px;
             margin-bottom: 25px;
+            border-left: 4px solid #3949ab;
+        }
+
+        .event-info h2 {
+            color: #242b64;
+            font-size: 21px;
+            margin-bottom: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        .event-info p {
+            color: #555;
+            font-size: 14px;
+        }
+
+        .count {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 7px 13px;
+            background: #e0e7ff;
+            color: #293b91;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .section-title {
+            color: #242b64;
+            font-size: 19px;
+            margin-bottom: 15px;
         }
 
         .search-form {
             display: flex;
             gap: 10px;
-            margin: 20px 0;
+            margin-bottom: 18px;
             flex-wrap: wrap;
         }
 
         .search-input {
             flex: 1;
             min-width: 220px;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            font-size: 15px;
+            padding: 13px 15px;
+            border: 1px solid #d5d9e2;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #3949ab;
+            box-shadow: 0 0 0 3px rgba(57, 73, 171, 0.1);
         }
 
         .search-btn {
-            padding: 12px 22px;
-            background: #243b64;
+            padding: 12px 23px;
+            background: #3949ab;
             color: white;
             border: none;
-            border-radius: 5px;
+            border-radius: 8px;
             cursor: pointer;
+            font-weight: bold;
+        }
+
+        .search-btn:hover {
+            background: #242b64;
         }
 
         .clear-btn {
-            padding: 12px 22px;
-            background: #6c757d;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            background: #64748b;
             color: white;
             text-decoration: none;
-            border-radius: 5px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .clear-btn:hover {
+            background: #475569;
         }
 
         .search-result {
             color: #555;
             margin-bottom: 15px;
+            font-size: 14px;
         }
 
         .table-wrapper {
+            width: 100%;
             overflow-x: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
         }
 
         table {
             width: 100%;
+            min-width: 850px;
             border-collapse: collapse;
-            margin-top: 20px;
         }
 
         th, td {
-            padding: 14px;
+            padding: 15px 13px;
             text-align: left;
-            border-bottom: 1px solid #ddd;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 13px;
         }
 
         th {
-            background: #243b64;
+            background: #242b64;
             color: white;
+            font-size: 13px;
+            white-space: nowrap;
         }
 
-        tr:hover {
-            background: #f5f7fb;
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #f5f7ff;
         }
 
         .empty {
-            padding: 25px;
+            padding: 35px;
             text-align: center;
             color: #777;
-        }
-
-        .back-btn {
-            display: inline-block;
-            margin-top: 25px;
-            padding: 11px 20px;
-            background: #243b64;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-        }
-
-        .back-btn:hover {
-            background: #172b4d;
+            font-size: 14px;
         }
 
         .action-buttons {
@@ -131,8 +209,14 @@
             background: #198754;
             color: white;
             padding: 9px 14px;
-            border-radius: 5px;
+            border-radius: 6px;
             text-decoration: none;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .edit-btn:hover {
+            background: #146c43;
         }
 
         .delete-btn {
@@ -140,139 +224,226 @@
             color: white;
             border: none;
             padding: 9px 14px;
-            border-radius: 5px;
+            border-radius: 6px;
             cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
         }
 
-        .success-message {
-            background: #d1e7dd;
-            color: #0f5132;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 20px;
+        .delete-btn:hover {
+            background: #bb2d3b;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 21px;
+            background: #242b64;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #3949ab;
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #888;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px 10px;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .container {
+                padding: 20px 15px;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .search-input {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .search-btn,
+            .clear-btn {
+                width: 100%;
+            }
+
+            .event-info h2 {
+                font-size: 18px;
+            }
+
+            .back-btn {
+                width: 100%;
+                text-align: center;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="container">
-
-    <h1>Student Registrations</h1>
-
-    {% if messages %}
-        {% for message in messages %}
-            <div class="success-message">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endif %}
-
-    <div class="event-info">
-        <h3>{{ event.event_name }}</h3>
-        <p>Total Registered Students: {{ registrations|length }}</p>
+    <div class="header">
+        <h1>EventEase Admin</h1>
+        <p>Manage student registrations and event participants</p>
     </div>
 
-    <!-- Student Search -->
-    <form method="GET" class="search-form">
+    <div class="container">
 
-        <input
-            type="text"
-            name="search"
-            class="search-input"
-            placeholder="Search student name or email..."
-            value="{{ search_query }}"
-        >
-
-        <button type="submit" class="search-btn">
-            Search
-        </button>
-
-        {% if search_query %}
-            <a
-                href="{% url 'event_registrations' event.id %}"
-                class="clear-btn"
-            >
-                Clear
-            </a>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="success-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
         {% endif %}
 
-    </form>
+        <div class="event-info">
+            <h2>{{ event.event_name }}</h2>
 
-    {% if search_query %}
-        <p class="search-result">
-            Search results for: <strong>{{ search_query }}</strong>
+            <p>Student registrations for this event</p>
+
+            <span class="count">
+                Total Registered Students: {{ registrations|length }}
+            </span>
+        </div>
+
+        <h3 class="section-title">Registration Records</h3>
+
+        <form method="GET" class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                class="search-input"
+                placeholder="Search student name or email..."
+                value="{{ search_query }}"
+            >
+
+            <button type="submit" class="search-btn">
+                Search
+            </button>
+
+            {% if search_query %}
+                <a
+                    href="{% url 'event_registrations' event.id %}"
+                    class="clear-btn"
+                >
+                    Clear
+                </a>
+            {% endif %}
+
+        </form>
+
+        {% if search_query %}
+            <p class="search-result">
+                Search results for: <strong>{{ search_query }}</strong>
+            </p>
+        {% endif %}
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Registered Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for registration in registrations %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>{{ registration.student_name }}</td>
+
+                        <td>{{ registration.student_email }}</td>
+
+                        <td>{{ registration.student_phone }}</td>
+
+                        <td>
+                            {{ registration.registered_at|date:"d M Y, h:i A" }}
+                        </td>
+
+                        <td>
+                            <div class="action-buttons">
+
+                                <a
+                                    href="{% url 'edit_registration' registration.id %}"
+                                    class="edit-btn"
+                                >
+                                    Edit
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'delete_registration' registration.id %}"
+                                    onsubmit="return confirm('Are you sure you want to delete this registration?');"
+                                >
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="delete-btn">
+                                        Delete
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty">
+
+                            {% if search_query %}
+                                No students found matching your search.
+                            {% else %}
+                                No students registered for this event yet.
+                            {% endif %}
+
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        <a href="{% url 'admin_dashboard' %}" class="back-btn">
+            ← Back to Dashboard
+        </a>
+
+        <p class="footer">
+            © 2026 EventEase. All Rights Reserved.
         </p>
-    {% endif %}
 
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>S.No</th>
-                    <th>Student Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Registered Date</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for registration in registrations %}
-                <tr>
-                    <td>{{ forloop.counter }}</td>
-                    <td>{{ registration.student_name }}</td>
-                    <td>{{ registration.student_email }}</td>
-                    <td>{{ registration.student_phone }}</td>
-                    <td>{{ registration.registered_at|date:"d M Y, h:i A" }}</td>
-
-                    <td>
-                        <div class="action-buttons">
-
-                            <a
-                                href="{% url 'edit_registration' registration.id %}"
-                                class="edit-btn"
-                            >
-                                Edit
-                            </a>
-
-                            <form
-                                method="POST"
-                                action="{% url 'delete_registration' registration.id %}"
-                                onsubmit="return confirm('Are you sure you want to delete this registration?');"
-                            >
-                                {% csrf_token %}
-
-                                <button type="submit" class="delete-btn">
-                                    Delete
-                                </button>
-                            </form>
-
-                        </div>
-                    </td>
-                </tr>
-
-                {% empty %}
-                <tr>
-                    <td colspan="6" class="empty">
-                        {% if search_query %}
-                            No students found matching your search.
-                        {% else %}
-                            No students registered for this event yet.
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
     </div>
-
-    <a href="{% url 'admin_dashboard' %}" class="back-btn">
-        Back to Dashboard
-    </a>
-
-</div>
 
 </body>
 </html>

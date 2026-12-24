@@ -8,109 +8,179 @@
 
     <style>
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
         body {
-            margin: 0;
             font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            color: #333;
+            background: linear-gradient(135deg, #e0e7ff, #f1f5f9);
+            color: #334155;
+            min-height: 100vh;
         }
 
         header {
-            background: #243b55;
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
             color: white;
             padding: 20px 7%;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.12);
         }
 
         header h2 {
             margin: 0;
+            font-size: 26px;
         }
 
         .container {
-            max-width: 650px;
+            max-width: 680px;
             margin: 35px auto;
             padding: 0 20px;
         }
 
+        .page-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-heading h1 {
+            color: #1e3a8a;
+            font-size: 30px;
+            margin-bottom: 9px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
         .card {
             background: white;
-            padding: 25px;
-            border-radius: 10px;
+            padding: 30px;
+            border-radius: 15px;
             margin-bottom: 25px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
         }
 
-        h1, h2 {
-            color: #243b55;
-        }
-
-        h1 {
-            text-align: center;
+        .card h2 {
+            color: #1e40af;
+            font-size: 21px;
+            margin-bottom: 22px;
+            padding-bottom: 13px;
+            border-bottom: 2px solid #e2e8f0;
         }
 
         label {
             display: block;
-            margin-top: 15px;
-            margin-bottom: 7px;
+            margin-top: 17px;
+            margin-bottom: 8px;
+            color: #334155;
             font-weight: bold;
+            font-size: 14px;
         }
 
         input {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            padding: 13px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
             font-size: 15px;
+            outline: none;
+            transition: 0.3s;
         }
 
         input:focus {
-            outline: none;
-            border-color: #3498db;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
         }
 
         button {
             width: 100%;
-            padding: 12px;
-            margin-top: 20px;
-            background: #243b55;
+            padding: 14px;
+            margin-top: 25px;
+            background: #2563eb;
             color: white;
             border: none;
-            border-radius: 5px;
+            border-radius: 8px;
             font-size: 15px;
+            font-weight: bold;
             cursor: pointer;
+            transition: 0.3s;
         }
 
         button:hover {
-            background: #344f70;
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .password-btn {
+            background: #0f766e;
+        }
+
+        .password-btn:hover {
+            background: #115e59;
         }
 
         .message {
-            padding: 12px;
-            margin-bottom: 15px;
-            border-radius: 5px;
-            background: #e8f5e9;
-            color: #218838;
+            padding: 13px 16px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            font-size: 14px;
         }
 
         .error {
-            background: #ffe5e5;
-            color: #b00020;
+            background: #fee2e2;
+            color: #b91c1c;
+            border-color: #fecaca;
         }
 
         .back {
             display: block;
             text-align: center;
-            margin: 20px 0;
-            color: #243b55;
+            margin: 25px 0;
+            color: #2563eb;
             text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .back:hover {
+            text-decoration: underline;
         }
 
         footer {
             text-align: center;
-            padding: 20px;
-            color: #777;
+            padding: 25px 15px;
+            color: #64748b;
+            background: white;
+            margin-top: 40px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 500px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .container {
+                margin: 25px auto;
+                padding: 0 14px;
+            }
+
+            .page-heading h1 {
+                font-size: 25px;
+            }
+
+            .card {
+                padding: 22px 18px;
+            }
+
+            .card h2 {
+                font-size: 19px;
+            }
         }
     </style>
 </head>
@@ -123,7 +193,10 @@
 
 <div class="container">
 
-    <h1>My Profile</h1>
+    <div class="page-heading">
+        <h1>My Profile</h1>
+        <p>Manage your account information and password</p>
+    </div>
 
     {% if messages %}
         {% for message in messages %}
@@ -142,22 +215,27 @@
 
             <input type="hidden" name="action" value="update_profile">
 
-            <label>Username</label>
+            <label for="username">Username</label>
 
             <input
                 type="text"
+                id="username"
                 name="username"
                 value="{{ request.user.username }}"
                 required
+                maxlength="150"
+                autocomplete="username"
             >
 
-            <label>Email Address</label>
+            <label for="email">Email Address</label>
 
             <input
                 type="email"
+                id="email"
                 name="email"
                 value="{{ request.user.email }}"
                 required
+                autocomplete="email"
             >
 
             <button type="submit">
@@ -176,33 +254,42 @@
 
             <input type="hidden" name="action" value="change_password">
 
-            <label>Current Password</label>
+            <label for="current_password">Current Password</label>
 
             <input
                 type="password"
+                id="current_password"
                 name="current_password"
+                placeholder="Enter current password"
                 required
+                autocomplete="current-password"
             >
 
-            <label>New Password</label>
+            <label for="new_password">New Password</label>
 
             <input
                 type="password"
+                id="new_password"
                 name="new_password"
+                placeholder="Enter new password"
                 minlength="8"
                 required
+                autocomplete="new-password"
             >
 
-            <label>Confirm New Password</label>
+            <label for="confirm_password">Confirm New Password</label>
 
             <input
                 type="password"
+                id="confirm_password"
                 name="confirm_password"
+                placeholder="Confirm new password"
                 minlength="8"
                 required
+                autocomplete="new-password"
             >
 
-            <button type="submit">
+            <button type="submit" class="password-btn">
                 Change Password
             </button>
         </form>
@@ -210,7 +297,7 @@
     </div>
 
     <a href="{% url 'student_dashboard' %}" class="back">
-        Back to Student Dashboard
+        ← Back to Student Dashboard
     </a>
 
 </div>

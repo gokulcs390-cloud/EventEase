@@ -8,86 +8,134 @@
 
     <style>
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
         body {
             font-family: Arial, sans-serif;
-            background: #f4f6f9;
+            background: linear-gradient(135deg, #e0e7ff, #f0f9ff);
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
+            padding: 25px 20px;
         }
 
         .signup-container {
             background: white;
             width: 100%;
-            max-width: 420px;
-            padding: 35px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 450px;
+            padding: 38px 35px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.10);
+        }
+
+        .logo {
+            text-align: center;
+            color: #2563eb;
+            font-size: 27px;
+            font-weight: bold;
+            margin-bottom: 25px;
         }
 
         h2 {
             text-align: center;
-            color: #263238;
+            color: #1e293b;
+            font-size: 27px;
             margin-bottom: 10px;
         }
 
         .subtitle {
             text-align: center;
-            color: #777;
-            margin-bottom: 25px;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 28px;
         }
 
         label {
             display: block;
-            margin-bottom: 7px;
+            margin-bottom: 8px;
+            color: #334155;
             font-weight: bold;
+            font-size: 14px;
         }
 
         input {
             width: 100%;
-            padding: 12px;
-            margin-bottom: 18px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
+            padding: 13px 14px;
+            margin-bottom: 19px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
 
         button {
             width: 100%;
-            padding: 13px;
+            padding: 14px;
             background: #2563eb;
             color: white;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
+            transition: 0.3s;
         }
 
         button:hover {
             background: #1d4ed8;
+            transform: translateY(-1px);
         }
 
         .error {
             background: #fee2e2;
             color: #b91c1c;
-            padding: 10px;
-            border-radius: 6px;
-            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
         }
 
         .login-link {
             text-align: center;
-            margin-top: 20px;
+            margin-top: 25px;
+            color: #64748b;
+            font-size: 14px;
         }
 
         a {
             color: #2563eb;
             text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .back-home {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 480px) {
+            .signup-container {
+                padding: 30px 22px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
         }
     </style>
 </head>
@@ -95,6 +143,8 @@
 <body>
 
 <div class="signup-container">
+
+    <div class="logo">EventEase</div>
 
     <h2>Create Account</h2>
     <p class="subtitle">Join EventEase today!</p>
@@ -106,36 +156,44 @@
     <form method="POST">
         {% csrf_token %}
 
-        <label>Username</label>
+        <label for="username">Username</label>
         <input
             type="text"
+            id="username"
             name="username"
+            placeholder="Choose a username"
             required
             maxlength="150"
             autocomplete="username"
         >
 
-        <label>Email Address</label>
+        <label for="email">Email Address</label>
         <input
             type="email"
+            id="email"
             name="email"
+            placeholder="Enter your email address"
             required
             autocomplete="email"
         >
 
-        <label>Password</label>
+        <label for="password">Password</label>
         <input
             type="password"
+            id="password"
             name="password"
+            placeholder="Create a password"
             required
             minlength="8"
             autocomplete="new-password"
         >
 
-        <label>Confirm Password</label>
+        <label for="confirm_password">Confirm Password</label>
         <input
             type="password"
+            id="confirm_password"
             name="confirm_password"
+            placeholder="Re-enter your password"
             required
             minlength="8"
             autocomplete="new-password"
@@ -147,6 +205,10 @@
     <div class="login-link">
         Already have an account?
         <a href="{% url 'student_login' %}">Login</a>
+    </div>
+
+    <div class="back-home">
+        <a href="{% url 'event_list' %}">← Back to Home</a>
     </div>
 
 </div>

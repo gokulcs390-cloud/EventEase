@@ -27,6 +27,34 @@
         header h1 { margin: 0; }
         header p { margin-bottom: 0; }
 
+        .admin-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .logout-btn {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background-color: #b02a37;
+        }
+
         .container {
             width: 92%;
             max-width: 1250px;
@@ -396,6 +424,16 @@
             .search-form input { width: 100%; }
             .chart-container { height: 280px; }
             .container { width: 95%; }
+
+            .admin-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .logout-btn {
+                position: static;
+                transform: none;
+            }
         }
     </style>
 </head>
@@ -403,8 +441,19 @@
 <body>
 
 <header>
-    <h1>EventEase Admin Dashboard</h1>
-    <p>Manage Your Events and Registrations</p>
+    <div class="admin-header">
+        <div>
+            <h1>EventEase Admin Dashboard</h1>
+            <p>Manage Your Events and Registrations</p>
+        </div>
+
+        <form method="POST" action="{% url 'student_logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+        </form>
+    </div>
 </header>
 
 <div class="container">

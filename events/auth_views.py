@@ -12,9 +12,15 @@ from django.db.models import Count, F
 from .models import Event, Registration
 
 
+def get_user_dashboard(user):
+    if user.is_staff:
+        return 'admin_dashboard'
+    return 'student_dashboard'
+
+
 def student_signup(request):
     if request.user.is_authenticated:
-        return redirect('student_dashboard')
+        return redirect(get_user_dashboard(request.user))
 
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
@@ -63,7 +69,7 @@ def student_signup(request):
 
 def student_login(request):
     if request.user.is_authenticated:
-        return redirect('student_dashboard')
+        return redirect(get_user_dashboard(request.user))
 
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
@@ -78,7 +84,8 @@ def student_login(request):
         if user is not None:
             login(request, user)
             messages.success(request, 'Login successful!')
-            return redirect('student_dashboard')
+
+            return redirect(get_user_dashboard(user))
 
         return render(request, 'events/student_login.html', {
             'error': 'Invalid username or password.'
@@ -89,6 +96,9 @@ def student_login(request):
 
 @login_required
 def student_dashboard(request):
+    if request.user.is_staff:
+        return redirect('admin_dashboard')
+
     my_registrations = Registration.objects.filter(
         user=request.user
     ).select_related('event').order_by('-registered_at')
@@ -187,6 +197,9 @@ def student_profile(request):
 
 @login_required
 def student_register_event(request, event_id):
+    if request.user.is_staff:
+        return redirect('admin_dashboard')
+
     event = get_object_or_404(Event, id=event_id)
 
     if request.method == 'POST':
@@ -256,6 +269,9 @@ def student_register_event(request, event_id):
 
 @login_required
 def student_cancel_registration(request, registration_id):
+    if request.user.is_staff:
+        return redirect('admin_dashboard')
+
     if request.method == 'POST':
         registration = get_object_or_404(
             Registration,
