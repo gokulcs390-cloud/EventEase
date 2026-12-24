@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
 from django.http import HttpResponse
 from datetime import date, datetime
 import re
@@ -123,7 +124,8 @@ def register_event(request, event_id):
     return render(request, 'events/register.html', {'event': event})
 
 
-# Admin Dashboard with Search, Sorting, Chart, Seat Statistics and Date Filter
+# Admin Dashboard with Search, Sorting, Chart, Seat Statistics,
+# Date Filter and Pagination
 @staff_member_required
 def admin_dashboard(request):
     search_query = request.GET.get('search', '').strip()
@@ -217,6 +219,12 @@ def admin_dashboard(request):
         )
     )
 
+    # Pagination: 5 events per page
+    paginator = Paginator(event_data, 5)
+
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
     return render(
         request,
         'events/dashboard.html',
@@ -227,7 +235,8 @@ def admin_dashboard(request):
             'booked_seats': booked_seats,
             'available_seats_total': available_seats_total,
             'full_events': full_events,
-            'event_data': event_data,
+            'event_data': page_obj,
+            'page_obj': page_obj,
             'chart_data': chart_data,
             'search_query': search_query,
             'date_filter': date_filter

@@ -171,8 +171,6 @@
             border-radius: 5px;
         }
 
-        /* Event Date Filter */
-
         .filter-section {
             background-color: white;
             padding: 20px;
@@ -327,6 +325,49 @@
             color: #777;
         }
 
+        /* Pagination Styles */
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .page-link {
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: #e9ecef;
+            color: #263b80;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .page-link:hover {
+            background-color: #d3d9df;
+        }
+
+        .page-link.active {
+            background-color: #263b80;
+            color: white;
+        }
+
+        .page-link.disabled {
+            background-color: #f1f1f1;
+            color: #aaa;
+            pointer-events: none;
+        }
+
+        .pagination-info {
+            text-align: center;
+            color: #666;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
         @media (max-width: 900px) {
             .statistics-cards {
                 grid-template-columns: repeat(2, 1fr);
@@ -383,8 +424,6 @@
         {% endfor %}
     {% endif %}
 
-    <!-- Main Dashboard Cards -->
-
     <div class="dashboard-cards">
 
         <div class="card">
@@ -398,8 +437,6 @@
         </div>
 
     </div>
-
-    <!-- Seat Statistics Cards -->
 
     <div class="statistics-cards">
 
@@ -424,8 +461,6 @@
         </div>
 
     </div>
-
-    <!-- Actions and Search -->
 
     <div class="top-actions">
 
@@ -463,10 +498,7 @@
             </button>
 
             {% if search_query %}
-                <a
-                    href="?date_filter={{ date_filter }}"
-                    class="clear-btn"
-                >
+                <a href="?date_filter={{ date_filter }}" class="clear-btn">
                     Clear
                 </a>
             {% endif %}
@@ -474,8 +506,6 @@
         </form>
 
     </div>
-
-    <!-- Event Date Filter -->
 
     <div class="filter-section">
 
@@ -515,8 +545,6 @@
 
     </div>
 
-    <!-- Registration Chart -->
-
     <div class="section">
 
         <h2>Event Registration Chart</h2>
@@ -530,8 +558,6 @@
         {% endif %}
 
     </div>
-
-    <!-- Event Details Table -->
 
     <div class="section">
 
@@ -575,12 +601,10 @@
                             <td>
 
                                 <div class="progress-container">
-
                                     <div
                                         class="progress-bar"
                                         style="width: {{ item.registration_percentage }}%;"
                                     ></div>
-
                                 </div>
 
                                 <span class="percentage">
@@ -592,17 +616,13 @@
                             <td>
 
                                 {% if item.available_seats <= 0 %}
-
                                     <span class="status full">
                                         Seats Full
                                     </span>
-
                                 {% else %}
-
                                     <span class="status available">
                                         Available
                                     </span>
-
                                 {% endif %}
 
                             </td>
@@ -661,11 +681,70 @@
 
         </div>
 
+        <!-- Pagination Controls -->
+
+        {% if page_obj.paginator.num_pages > 1 %}
+
+            <div class="pagination">
+
+                {% if page_obj.has_previous %}
+
+                    <a
+                        href="?page={{ page_obj.previous_page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}"
+                        class="page-link"
+                    >
+                        Previous
+                    </a>
+
+                {% else %}
+
+                    <span class="page-link disabled">
+                        Previous
+                    </span>
+
+                {% endif %}
+
+                {% for page_number in page_obj.paginator.page_range %}
+
+                    <a
+                        href="?page={{ page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}"
+                        class="page-link {% if page_obj.number == page_number %}active{% endif %}"
+                    >
+                        {{ page_number }}
+                    </a>
+
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+
+                    <a
+                        href="?page={{ page_obj.next_page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}"
+                        class="page-link"
+                    >
+                        Next
+                    </a>
+
+                {% else %}
+
+                    <span class="page-link disabled">
+                        Next
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            <p class="pagination-info">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                | Showing {{ page_obj.start_index }} to {{ page_obj.end_index }}
+                of {{ page_obj.paginator.count }} events
+            </p>
+
+        {% endif %}
+
     </div>
 
 </div>
-
-<!-- JSON-compatible Chart Data -->
 
 {{ chart_data|json_script:"event-chart-data" }}
 
