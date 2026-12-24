@@ -6,7 +6,7 @@ from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.http import HttpResponse
-from datetime import date, datetime
+from datetime import date, datetime, time
 import re
 import csv
 
@@ -125,7 +125,7 @@ def register_event(request, event_id):
 
 
 # Admin Dashboard with Search, Sorting, Chart, Seat Statistics,
-# Date Filter, Pagination and Registration Status Filter
+# Date Filter, Pagination, Registration Status, Venue and Time Filters
 @staff_member_required
 def admin_dashboard(request):
     search_query = request.GET.get('search', '').strip()
@@ -134,12 +134,17 @@ def admin_dashboard(request):
     registration_status = request.GET.get(
         'registration_status', 'all'
     )
+    selected_venue = request.GET.get('venue', '').strip()
+    time_filter = request.GET.get('time_filter', 'all')
 
     if sort_by not in ['oldest', 'newest']:
         sort_by = 'oldest'
 
     if registration_status not in ['all', 'full', 'available']:
         registration_status = 'all'
+
+    if time_filter not in ['all', 'morning', 'afternoon', 'evening']:
+        time_filter = 'all'
 
     today = date.today()
 
@@ -164,13 +169,27 @@ def admin_dashboard(request):
         if available_seats <= 0:
             full_events += 1
 
+    # Get all unique venues for dropdown
+    venues = Event.objects.order_by(
+        'venue'
+    ).values_list(
+        'venue',
+        flat=True
+    ).distinct()
+
     events = Event.objects.all()
 
+    # Search Filter
     if search_query:
         events = events.filter(
             event_name__icontains=search_query
         )
 
+    # Venue Filter
+    if selected_venue:
+        events = events.filter(venue=selected_venue)
+
+    # Date Filter
     if date_filter == 'today':
         events = events.filter(event_date=today)
 
@@ -179,6 +198,23 @@ def admin_dashboard(request):
 
     elif date_filter == 'past':
         events = events.filter(event_date__lt=today)
+
+    # Event Time Filter
+    if time_filter == 'morning':
+        events = events.filter(
+            event_time__lt=time(12, 0)
+        )
+
+    elif time_filter == 'afternoon':
+        events = events.filter(
+            event_time__gte=time(12, 0),
+            event_time__lt=time(18, 0)
+        )
+
+    elif time_filter == 'evening':
+        events = events.filter(
+            event_time__gte=time(18, 0)
+        )
 
     event_data = []
     chart_data = []
@@ -274,7 +310,10 @@ def admin_dashboard(request):
             'search_query': search_query,
             'date_filter': date_filter,
             'sort_by': sort_by,
-            'registration_status': registration_status
+            'registration_status': registration_status,
+            'venues': venues,
+            'selected_venue': selected_venue,
+            'time_filter': time_filter
         }
     )
 
@@ -282,16 +321,13 @@ def admin_dashboard(request):
 # Admin - Export Student Registrations to CSV
 @staff_member_required
 def export_registrations_csv(request):
-    response = HttpResponse(
-        content_type='text/csv'
-    )
+    response = HttpResponse(content_type='text/csv')
 
     response['Content-Disposition'] = (
         'attachment; filename="eventease_registrations.csv"'
     )
 
     response.write('\ufeff')
-
     writer = csv.writer(response)
 
     writer.writerow([
@@ -321,16 +357,13 @@ def export_registrations_csv(request):
 # Admin - Export Event Details to CSV
 @staff_member_required
 def export_events_csv(request):
-    response = HttpResponse(
-        content_type='text/csv'
-    )
+    response = HttpResponse(content_type='text/csv')
 
     response['Content-Disposition'] = (
         'attachment; filename="eventease_events.csv"'
     )
 
     response.write('\ufeff')
-
     writer = csv.writer(response)
 
     writer.writerow([
@@ -354,10 +387,7 @@ def export_events_csv(request):
             0
         )
 
-        status = (
-            'Full' if available_seats == 0
-            else 'Available'
-        )
+        status = 'Full' if available_seats == 0 else 'Available'
 
         writer.writerow([
             event.event_name,
@@ -490,9 +520,7 @@ def edit_event(request, event_id):
     return render(
         request,
         'events/edit_event.html',
-        {
-            'event': event
-        }
+        {'event': event}
     )
 
 
@@ -600,9 +628,7 @@ def edit_registration(request, registration_id):
     return render(
         request,
         'events/edit_registration.html',
-        {
-            'registration': registration
-        }
+        {'registration': registration}
     )
 
 
