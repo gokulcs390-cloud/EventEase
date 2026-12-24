@@ -120,11 +120,19 @@
             required
         >
 
-        <label>Event Time</label>
+        <label>Start Time</label>
         <input
             type="time"
             name="event_time"
             value="{{ event.event_time|time:'H:i' }}"
+            required
+        >
+
+        <label>End Time</label>
+        <input
+            type="time"
+            name="end_time"
+            value="{{ event.end_time|time:'H:i' }}"
             required
         >
 

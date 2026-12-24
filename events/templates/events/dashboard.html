@@ -236,7 +236,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 950px;
+            min-width: 1250px;
         }
 
         th, td {
@@ -466,6 +466,7 @@
             <input type="hidden" name="registration_status" value="{{ registration_status }}">
             <input type="hidden" name="venue" value="{{ selected_venue }}">
             <input type="hidden" name="time_filter" value="{{ time_filter }}">
+            <input type="hidden" name="duration_filter" value="{{ duration_filter }}">
 
             <input
                 type="text"
@@ -478,7 +479,7 @@
 
             {% if search_query %}
                 <a
-                    href="?date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}"
+                    href="?date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}&duration_filter={{ duration_filter }}"
                     class="clear-btn"
                 >Clear</a>
             {% endif %}
@@ -492,16 +493,16 @@
         <h2>Filter Events by Date</h2>
 
         <div class="filter-buttons">
-            <a href="?date_filter=all&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+            <a href="?date_filter=all&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}&duration_filter={{ duration_filter }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
                class="filter-btn {% if date_filter == 'all' %}active{% endif %}">All Events</a>
 
-            <a href="?date_filter=today&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+            <a href="?date_filter=today&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}&duration_filter={{ duration_filter }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
                class="filter-btn {% if date_filter == 'today' %}active{% endif %}">Today</a>
 
-            <a href="?date_filter=upcoming&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+            <a href="?date_filter=upcoming&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}&duration_filter={{ duration_filter }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
                class="filter-btn {% if date_filter == 'upcoming' %}active{% endif %}">Upcoming</a>
 
-            <a href="?date_filter=past&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+            <a href="?date_filter=past&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}&duration_filter={{ duration_filter }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
                class="filter-btn {% if date_filter == 'past' %}active{% endif %}">Past</a>
         </div>
     </div>
@@ -512,13 +513,13 @@
         <h2>Filter Events by Registration Status</h2>
 
         <div class="filter-buttons">
-            <a href="?registration_status=all&date_filter={{ date_filter }}&sort_by={{ sort_by }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+            <a href="?registration_status=all&date_filter={{ date_filter }}&sort_by={{ sort_by }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}&duration_filter={{ duration_filter }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
                class="filter-btn {% if registration_status == 'all' %}active{% endif %}">All Events</a>
 
-            <a href="?registration_status=full&date_filter={{ date_filter }}&sort_by={{ sort_by }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+            <a href="?registration_status=full&date_filter={{ date_filter }}&sort_by={{ sort_by }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}&duration_filter={{ duration_filter }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
                class="filter-btn {% if registration_status == 'full' %}active{% endif %}">Fully Booked</a>
 
-            <a href="?registration_status=available&date_filter={{ date_filter }}&sort_by={{ sort_by }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+            <a href="?registration_status=available&date_filter={{ date_filter }}&sort_by={{ sort_by }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}&duration_filter={{ duration_filter }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
                class="filter-btn {% if registration_status == 'available' %}active{% endif %}">Available Seats</a>
         </div>
     </div>
@@ -534,6 +535,7 @@
             <input type="hidden" name="sort_by" value="{{ sort_by }}">
             <input type="hidden" name="registration_status" value="{{ registration_status }}">
             <input type="hidden" name="time_filter" value="{{ time_filter }}">
+            <input type="hidden" name="duration_filter" value="{{ duration_filter }}">
 
             <label for="venue">Select Venue:</label>
 
@@ -551,7 +553,7 @@
             <button type="submit">Apply Venue Filter</button>
 
             {% if selected_venue %}
-                <a href="?search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}&time_filter={{ time_filter }}"
+                <a href="?search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}&time_filter={{ time_filter }}&duration_filter={{ duration_filter }}"
                    class="clear-btn">Clear Venue</a>
             {% endif %}
         </form>
@@ -568,6 +570,7 @@
             <input type="hidden" name="sort_by" value="{{ sort_by }}">
             <input type="hidden" name="registration_status" value="{{ registration_status }}">
             <input type="hidden" name="venue" value="{{ selected_venue }}">
+            <input type="hidden" name="duration_filter" value="{{ duration_filter }}">
 
             <label for="time_filter">Select Event Time:</label>
 
@@ -592,8 +595,50 @@
             <button type="submit">Apply Time Filter</button>
 
             {% if time_filter != 'all' %}
-                <a href="?search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}"
+                <a href="?search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&duration_filter={{ duration_filter }}"
                    class="clear-btn">Clear Time</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Event Duration Filter -->
+
+    <div class="filter-section">
+        <h2>Filter Events by Duration</h2>
+
+        <form method="GET" class="venue-form">
+            <input type="hidden" name="search" value="{{ search_query }}">
+            <input type="hidden" name="date_filter" value="{{ date_filter }}">
+            <input type="hidden" name="sort_by" value="{{ sort_by }}">
+            <input type="hidden" name="registration_status" value="{{ registration_status }}">
+            <input type="hidden" name="venue" value="{{ selected_venue }}">
+            <input type="hidden" name="time_filter" value="{{ time_filter }}">
+
+            <label for="duration_filter">Select Duration:</label>
+
+            <select name="duration_filter" id="duration_filter">
+                <option value="all" {% if duration_filter == 'all' %}selected{% endif %}>
+                    All Durations
+                </option>
+
+                <option value="short" {% if duration_filter == 'short' %}selected{% endif %}>
+                    Short Events (Less than 2 hours)
+                </option>
+
+                <option value="medium" {% if duration_filter == 'medium' %}selected{% endif %}>
+                    Medium Events (2 to 4 hours)
+                </option>
+
+                <option value="long" {% if duration_filter == 'long' %}selected{% endif %}>
+                    Long Events (More than 4 hours)
+                </option>
+            </select>
+
+            <button type="submit">Apply Duration Filter</button>
+
+            {% if duration_filter != 'all' %}
+                <a href="?search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}"
+                   class="clear-btn">Clear Duration</a>
             {% endif %}
         </form>
     </div>
@@ -623,6 +668,7 @@
             <input type="hidden" name="registration_status" value="{{ registration_status }}">
             <input type="hidden" name="venue" value="{{ selected_venue }}">
             <input type="hidden" name="time_filter" value="{{ time_filter }}">
+            <input type="hidden" name="duration_filter" value="{{ duration_filter }}">
 
             <label for="sort_by">Sort Events by Date:</label>
 
@@ -643,6 +689,9 @@
                     <tr>
                         <th>Event Name</th>
                         <th>Event Date</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Duration</th>
                         <th>Total Seats</th>
                         <th>Registered</th>
                         <th>Available Seats</th>
@@ -657,6 +706,9 @@
                         <tr>
                             <td>{{ item.event.event_name }}</td>
                             <td>{{ item.event.event_date|date:"d-m-Y" }}</td>
+                            <td>{{ item.event.event_time|time:"h:i A" }}</td>
+                            <td>{{ item.event.end_time|time:"h:i A" }}</td>
+                            <td>{{ item.duration_hours }} hours</td>
                             <td>{{ item.event.total_seats }}</td>
                             <td>{{ item.registered_count }}</td>
                             <td>{{ item.available_seats }}</td>
@@ -701,7 +753,7 @@
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="8" class="no-data">
+                            <td colspan="11" class="no-data">
                                 No events found.
                             </td>
                         </tr>
@@ -716,21 +768,21 @@
             <div class="pagination">
 
                 {% if page_obj.has_previous %}
-                    <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}"
+                    <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}&duration_filter={{ duration_filter }}"
                        class="page-link">Previous</a>
                 {% else %}
                     <span class="page-link disabled">Previous</span>
                 {% endif %}
 
                 {% for page_number in page_obj.paginator.page_range %}
-                    <a href="?page={{ page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}"
+                    <a href="?page={{ page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}&duration_filter={{ duration_filter }}"
                        class="page-link {% if page_obj.number == page_number %}active{% endif %}">
                         {{ page_number }}
                     </a>
                 {% endfor %}
 
                 {% if page_obj.has_next %}
-                    <a href="?page={{ page_obj.next_page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}"
+                    <a href="?page={{ page_obj.next_page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}&venue={{ selected_venue|urlencode }}&time_filter={{ time_filter }}&duration_filter={{ duration_filter }}"
                        class="page-link">Next</a>
                 {% else %}
                     <span class="page-link disabled">Next</span>

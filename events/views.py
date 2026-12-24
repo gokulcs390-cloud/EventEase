@@ -124,8 +124,7 @@ def register_event(request, event_id):
     return render(request, 'events/register.html', {'event': event})
 
 
-# Admin Dashboard with Search, Sorting, Chart, Seat Statistics,
-# Date Filter, Pagination, Registration Status, Venue and Time Filters
+# Admin Dashboard
 @staff_member_required
 def admin_dashboard(request):
     search_query = request.GET.get('search', '').strip()
@@ -136,6 +135,7 @@ def admin_dashboard(request):
     )
     selected_venue = request.GET.get('venue', '').strip()
     time_filter = request.GET.get('time_filter', 'all')
+    duration_filter = request.GET.get('duration_filter', 'all')
 
     if sort_by not in ['oldest', 'newest']:
         sort_by = 'oldest'
@@ -145,6 +145,9 @@ def admin_dashboard(request):
 
     if time_filter not in ['all', 'morning', 'afternoon', 'evening']:
         time_filter = 'all'
+
+    if duration_filter not in ['all', 'short', 'medium', 'long']:
+        duration_filter = 'all'
 
     today = date.today()
 
@@ -169,7 +172,6 @@ def admin_dashboard(request):
         if available_seats <= 0:
             full_events += 1
 
-    # Get all unique venues for dropdown
     venues = Event.objects.order_by(
         'venue'
     ).values_list(
@@ -179,47 +181,51 @@ def admin_dashboard(request):
 
     events = Event.objects.all()
 
-    # Search Filter
     if search_query:
         events = events.filter(
             event_name__icontains=search_query
         )
 
-    # Venue Filter
     if selected_venue:
         events = events.filter(venue=selected_venue)
 
-    # Date Filter
     if date_filter == 'today':
         events = events.filter(event_date=today)
-
     elif date_filter == 'upcoming':
         events = events.filter(event_date__gt=today)
-
     elif date_filter == 'past':
         events = events.filter(event_date__lt=today)
 
-    # Event Time Filter
     if time_filter == 'morning':
-        events = events.filter(
-            event_time__lt=time(12, 0)
-        )
-
+        events = events.filter(event_time__lt=time(12, 0))
     elif time_filter == 'afternoon':
         events = events.filter(
             event_time__gte=time(12, 0),
             event_time__lt=time(18, 0)
         )
-
     elif time_filter == 'evening':
-        events = events.filter(
-            event_time__gte=time(18, 0)
-        )
+        events = events.filter(event_time__gte=time(18, 0))
 
     event_data = []
     chart_data = []
 
     for event in events:
+        start_datetime = datetime.combine(date.today(), event.event_time)
+        end_datetime = datetime.combine(date.today(), event.end_time)
+
+        duration_hours = (
+            end_datetime - start_datetime
+        ).total_seconds() / 3600
+
+        if duration_filter == 'short' and duration_hours >= 2:
+            continue
+        elif duration_filter == 'medium' and not (
+            2 <= duration_hours <= 4
+        ):
+            continue
+        elif duration_filter == 'long' and duration_hours <= 4:
+            continue
+
         registered_count = event.registrations.count()
         available_seats = event.total_seats - registered_count
 
@@ -234,7 +240,8 @@ def admin_dashboard(request):
             'event': event,
             'registered_count': registered_count,
             'available_seats': available_seats,
-            'registration_percentage': registration_percentage
+            'registration_percentage': registration_percentage,
+            'duration_hours': round(duration_hours, 2)
         })
 
         chart_data.append({
@@ -243,7 +250,6 @@ def admin_dashboard(request):
             'available_seats': available_seats
         })
 
-    # Registration Status Filter
     if registration_status == 'full':
         event_data = [
             item for item in event_data
@@ -266,13 +272,11 @@ def admin_dashboard(request):
             if item['available_seats'] > 0
         ]
 
-    # Sort events by date
     event_data.sort(
         key=lambda item: item['event'].event_date,
         reverse=(sort_by == 'newest')
     )
 
-    # Chart sorting remains based on registration percentage
     chart_data.sort(
         key=lambda item: (
             -(
@@ -288,7 +292,6 @@ def admin_dashboard(request):
         )
     )
 
-    # Pagination: 5 events per page
     paginator = Paginator(event_data, 5)
 
     page_number = request.GET.get('page')
@@ -313,7 +316,8 @@ def admin_dashboard(request):
             'registration_status': registration_status,
             'venues': venues,
             'selected_venue': selected_venue,
-            'time_filter': time_filter
+            'time_filter': time_filter,
+            'duration_filter': duration_filter
         }
     )
 
@@ -370,7 +374,9 @@ def export_events_csv(request):
         'Event Name',
         'Description',
         'Event Date',
-        'Event Time',
+        'Start Time',
+        'End Time',
+        'Duration (Hours)',
         'Venue',
         'Total Seats',
         'Registered Seats',
@@ -387,6 +393,13 @@ def export_events_csv(request):
             0
         )
 
+        start_datetime = datetime.combine(date.today(), event.event_time)
+        end_datetime = datetime.combine(date.today(), event.end_time)
+
+        duration_hours = (
+            end_datetime - start_datetime
+        ).total_seconds() / 3600
+
         status = 'Full' if available_seats == 0 else 'Available'
 
         writer.writerow([
@@ -394,6 +407,8 @@ def export_events_csv(request):
             event.description,
             event.event_date.strftime('%d-%m-%Y'),
             event.event_time.strftime('%I:%M %p'),
+            event.end_time.strftime('%I:%M %p'),
+            round(duration_hours, 2),
             event.venue,
             event.total_seats,
             registered_count,
@@ -412,10 +427,15 @@ def add_event(request):
         description = request.POST.get('description', '').strip()
         event_date = request.POST.get('event_date', '').strip()
         event_time = request.POST.get('event_time', '').strip()
+        end_time = request.POST.get('end_time', '').strip()
         venue = request.POST.get('venue', '').strip()
         total_seats = request.POST.get('total_seats', '').strip()
 
-        if not event_name or not description or not event_date or not event_time or not venue or not total_seats:
+        if (
+            not event_name or not description or not event_date
+            or not event_time or not end_time or not venue
+            or not total_seats
+        ):
             return render(request, 'events/add_event.html', {
                 'error': 'Please fill in all fields.'
             })
@@ -428,6 +448,7 @@ def add_event(request):
         try:
             parsed_date = date.fromisoformat(event_date)
             parsed_time = datetime.strptime(event_time, '%H:%M').time()
+            parsed_end_time = datetime.strptime(end_time, '%H:%M').time()
             parsed_seats = int(total_seats)
         except (ValueError, TypeError):
             return render(request, 'events/add_event.html', {
@@ -437,6 +458,11 @@ def add_event(request):
         if parsed_date < date.today():
             return render(request, 'events/add_event.html', {
                 'error': 'Event date cannot be in the past.'
+            })
+
+        if parsed_end_time <= parsed_time:
+            return render(request, 'events/add_event.html', {
+                'error': 'End time must be later than start time.'
             })
 
         if parsed_seats <= 0:
@@ -449,6 +475,7 @@ def add_event(request):
             description=description,
             event_date=parsed_date,
             event_time=parsed_time,
+            end_time=parsed_end_time,
             venue=venue,
             total_seats=parsed_seats
         )
@@ -469,10 +496,15 @@ def edit_event(request, event_id):
         description = request.POST.get('description', '').strip()
         event_date = request.POST.get('event_date', '').strip()
         event_time = request.POST.get('event_time', '').strip()
+        end_time = request.POST.get('end_time', '').strip()
         venue = request.POST.get('venue', '').strip()
         total_seats = request.POST.get('total_seats', '').strip()
 
-        if not event_name or not description or not event_date or not event_time or not venue or not total_seats:
+        if (
+            not event_name or not description or not event_date
+            or not event_time or not end_time or not venue
+            or not total_seats
+        ):
             return render(request, 'events/edit_event.html', {
                 'event': event,
                 'error': 'Please fill in all fields.'
@@ -487,11 +519,18 @@ def edit_event(request, event_id):
         try:
             parsed_date = date.fromisoformat(event_date)
             parsed_time = datetime.strptime(event_time, '%H:%M').time()
+            parsed_end_time = datetime.strptime(end_time, '%H:%M').time()
             parsed_seats = int(total_seats)
         except (ValueError, TypeError):
             return render(request, 'events/edit_event.html', {
                 'event': event,
                 'error': 'Please enter a valid date, time and seat count.'
+            })
+
+        if parsed_end_time <= parsed_time:
+            return render(request, 'events/edit_event.html', {
+                'event': event,
+                'error': 'End time must be later than start time.'
             })
 
         if parsed_seats <= 0:
@@ -510,6 +549,7 @@ def edit_event(request, event_id):
         event.description = description
         event.event_date = parsed_date
         event.event_time = parsed_time
+        event.end_time = parsed_end_time
         event.venue = venue
         event.total_seats = parsed_seats
         event.save()
