@@ -4,8 +4,10 @@ from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
+from django.http import HttpResponse
 from datetime import date, datetime
 import re
+import csv
 
 from .models import Event, Registration
 
@@ -121,13 +123,31 @@ def register_event(request, event_id):
     return render(request, 'events/register.html', {'event': event})
 
 
-# Admin Dashboard with Search, Sorting and Chart Data
+# Admin Dashboard with Search, Sorting, Chart and Seat Statistics
 @staff_member_required
 def admin_dashboard(request):
     search_query = request.GET.get('search', '').strip()
 
     total_events = Event.objects.count()
     total_registrations = Registration.objects.count()
+
+    total_seats = 0
+    booked_seats = 0
+    available_seats_total = 0
+    full_events = 0
+
+    all_events = Event.objects.all()
+
+    for event in all_events:
+        registered_count = event.registrations.count()
+        available_seats = event.total_seats - registered_count
+
+        total_seats += event.total_seats
+        booked_seats += registered_count
+        available_seats_total += max(available_seats, 0)
+
+        if available_seats <= 0:
+            full_events += 1
 
     events = Event.objects.all().order_by('event_date')
 
@@ -157,14 +177,12 @@ def admin_dashboard(request):
             'registration_percentage': registration_percentage
         })
 
-        # Simple dictionary containing JSON-compatible values only
         chart_data.append({
             'event_name': event.event_name,
             'registered_count': registered_count,
             'available_seats': available_seats
         })
 
-    # Highest registration percentage first
     event_data.sort(
         key=lambda item: (
             -item['registration_percentage'],
@@ -172,7 +190,6 @@ def admin_dashboard(request):
         )
     )
 
-    # Chart follows the same sorting order
     chart_data.sort(
         key=lambda item: (
             -(
@@ -194,11 +211,55 @@ def admin_dashboard(request):
         {
             'total_events': total_events,
             'total_registrations': total_registrations,
+            'total_seats': total_seats,
+            'booked_seats': booked_seats,
+            'available_seats_total': available_seats_total,
+            'full_events': full_events,
             'event_data': event_data,
             'chart_data': chart_data,
             'search_query': search_query
         }
     )
+
+
+# Admin - Export Student Registrations to CSV
+@staff_member_required
+def export_registrations_csv(request):
+    response = HttpResponse(
+        content_type='text/csv'
+    )
+
+    response['Content-Disposition'] = (
+        'attachment; filename="eventease_registrations.csv"'
+    )
+
+    # Excel-friendly UTF-8 encoding
+    response.write('\ufeff')
+
+    writer = csv.writer(response)
+
+    writer.writerow([
+        'Event Name',
+        'Student Name',
+        'Student Email',
+        'Student Phone',
+        'Registration Date'
+    ])
+
+    registrations = Registration.objects.select_related(
+        'event'
+    ).order_by('event__event_name', 'student_name')
+
+    for registration in registrations:
+        writer.writerow([
+            registration.event.event_name,
+            registration.student_name,
+            registration.student_email,
+            registration.student_phone,
+            registration.registered_at.strftime('%d-%m-%Y %H:%M')
+        ])
+
+    return response
 
 
 # Admin - Add New Event

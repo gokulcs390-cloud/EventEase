@@ -1,3 +1,4 @@
+
 from django.urls import path
 from . import views
 
@@ -20,6 +21,12 @@ urlpatterns = [
         'dashboard/',
         views.admin_dashboard,
         name='admin_dashboard'
+    ),
+
+    path(
+        'dashboard/export-registrations/',
+        views.export_registrations_csv,
+        name='export_registrations_csv'
     ),
 
     path(

@@ -57,6 +57,13 @@
             margin-bottom: 25px;
         }
 
+        .statistics-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
         .card {
             background-color: white;
             padding: 25px;
@@ -68,6 +75,7 @@
         .card h3 {
             color: #555;
             margin-top: 0;
+            font-size: 16px;
         }
 
         .card h2 {
@@ -76,12 +84,22 @@
             margin-bottom: 0;
         }
 
+        .stat-card h2 {
+            font-size: 30px;
+        }
+
         .top-actions {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 20px;
             gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-links {
+            display: flex;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
@@ -96,6 +114,19 @@
 
         .add-btn:hover {
             background-color: #146c43;
+        }
+
+        .export-btn {
+            background-color: #0d6efd;
+            color: white;
+            padding: 11px 18px;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .export-btn:hover {
+            background-color: #0b5ed7;
         }
 
         .search-form {
@@ -242,8 +273,18 @@
             color: #777;
         }
 
+        @media (max-width: 900px) {
+            .statistics-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
         @media (max-width: 700px) {
             .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .statistics-cards {
                 grid-template-columns: 1fr;
             }
 
@@ -288,6 +329,8 @@
         {% endfor %}
     {% endif %}
 
+    <!-- Main Dashboard Cards -->
+
     <div class="dashboard-cards">
 
         <div class="card">
@@ -302,11 +345,47 @@
 
     </div>
 
+    <!-- Seat Statistics Cards -->
+
+    <div class="statistics-cards">
+
+        <div class="card stat-card">
+            <h3>Total Seats</h3>
+            <h2>{{ total_seats }}</h2>
+        </div>
+
+        <div class="card stat-card">
+            <h3>Booked Seats</h3>
+            <h2>{{ booked_seats }}</h2>
+        </div>
+
+        <div class="card stat-card">
+            <h3>Available Seats</h3>
+            <h2>{{ available_seats_total }}</h2>
+        </div>
+
+        <div class="card stat-card">
+            <h3>Full Events</h3>
+            <h2>{{ full_events }}</h2>
+        </div>
+
+    </div>
+
+    <!-- Actions and Search -->
+
     <div class="top-actions">
 
-        <a href="{% url 'add_event' %}" class="add-btn">
-            + Add New Event
-        </a>
+        <div class="action-links">
+
+            <a href="{% url 'add_event' %}" class="add-btn">
+                + Add New Event
+            </a>
+
+            <a href="{% url 'export_registrations_csv' %}" class="export-btn">
+                Download Registrations CSV
+            </a>
+
+        </div>
 
         <form method="GET" class="search-form">
 
@@ -376,25 +455,17 @@
 
                         <tr>
 
-                            <td>
-                                {{ item.event.event_name }}
-                            </td>
+                            <td>{{ item.event.event_name }}</td>
 
                             <td>
                                 {{ item.event.event_date|date:"d-m-Y" }}
                             </td>
 
-                            <td>
-                                {{ item.event.total_seats }}
-                            </td>
+                            <td>{{ item.event.total_seats }}</td>
 
-                            <td>
-                                {{ item.registered_count }}
-                            </td>
+                            <td>{{ item.registered_count }}</td>
 
-                            <td>
-                                {{ item.available_seats }}
-                            </td>
+                            <td>{{ item.available_seats }}</td>
 
                             <td>
 
@@ -489,7 +560,7 @@
 
 </div>
 
-<!-- JSON-compatible chart data from views.py -->
+<!-- JSON-compatible Chart Data -->
 
 {{ chart_data|json_script:"event-chart-data" }}
 
