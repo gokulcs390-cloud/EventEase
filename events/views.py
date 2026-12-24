@@ -125,17 +125,21 @@ def register_event(request, event_id):
 
 
 # Admin Dashboard with Search, Sorting, Chart, Seat Statistics,
-# Date Filter and Pagination
+# Date Filter, Pagination and Registration Status Filter
 @staff_member_required
 def admin_dashboard(request):
     search_query = request.GET.get('search', '').strip()
     date_filter = request.GET.get('date_filter', 'all')
-
-    # Date sorting option
     sort_by = request.GET.get('sort_by', 'oldest')
+    registration_status = request.GET.get(
+        'registration_status', 'all'
+    )
 
     if sort_by not in ['oldest', 'newest']:
         sort_by = 'oldest'
+
+    if registration_status not in ['all', 'full', 'available']:
+        registration_status = 'all'
 
     today = date.today()
 
@@ -203,6 +207,29 @@ def admin_dashboard(request):
             'available_seats': available_seats
         })
 
+    # Registration Status Filter
+    if registration_status == 'full':
+        event_data = [
+            item for item in event_data
+            if item['available_seats'] <= 0
+        ]
+
+        chart_data = [
+            item for item in chart_data
+            if item['available_seats'] <= 0
+        ]
+
+    elif registration_status == 'available':
+        event_data = [
+            item for item in event_data
+            if item['available_seats'] > 0
+        ]
+
+        chart_data = [
+            item for item in chart_data
+            if item['available_seats'] > 0
+        ]
+
     # Sort events by date
     event_data.sort(
         key=lambda item: item['event'].event_date,
@@ -246,7 +273,8 @@ def admin_dashboard(request):
             'chart_data': chart_data,
             'search_query': search_query,
             'date_filter': date_filter,
-            'sort_by': sort_by
+            'sort_by': sort_by,
+            'registration_status': registration_status
         }
     )
 

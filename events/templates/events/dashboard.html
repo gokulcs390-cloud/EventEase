@@ -10,9 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             font-family: Arial, sans-serif;
@@ -28,13 +26,8 @@
             text-align: center;
         }
 
-        header h1 {
-            margin: 0;
-        }
-
-        header p {
-            margin-bottom: 0;
-        }
+        header h1 { margin: 0; }
+        header p { margin-bottom: 0; }
 
         .container {
             width: 92%;
@@ -84,9 +77,7 @@
             margin-bottom: 0;
         }
 
-        .stat-card h2 {
-            font-size: 30px;
-        }
+        .stat-card h2 { font-size: 30px; }
 
         .top-actions {
             display: flex;
@@ -103,8 +94,7 @@
             flex-wrap: wrap;
         }
 
-        .add-btn {
-            background-color: #198754;
+        .add-btn, .export-btn, .event-export-btn {
             color: white;
             padding: 11px 18px;
             text-decoration: none;
@@ -112,35 +102,14 @@
             display: inline-block;
         }
 
-        .add-btn:hover {
-            background-color: #146c43;
-        }
+        .add-btn { background-color: #198754; }
+        .add-btn:hover { background-color: #146c43; }
 
-        .export-btn {
-            background-color: #0d6efd;
-            color: white;
-            padding: 11px 18px;
-            text-decoration: none;
-            border-radius: 5px;
-            display: inline-block;
-        }
+        .export-btn { background-color: #0d6efd; }
+        .export-btn:hover { background-color: #0b5ed7; }
 
-        .export-btn:hover {
-            background-color: #0b5ed7;
-        }
-
-        .event-export-btn {
-            background-color: #6f42c1;
-            color: white;
-            padding: 11px 18px;
-            text-decoration: none;
-            border-radius: 5px;
-            display: inline-block;
-        }
-
-        .event-export-btn:hover {
-            background-color: #59359a;
-        }
+        .event-export-btn { background-color: #6f42c1; }
+        .event-export-btn:hover { background-color: #59359a; }
 
         .search-form {
             display: flex;
@@ -202,9 +171,7 @@
             font-weight: bold;
         }
 
-        .filter-btn:hover {
-            background-color: #d3d9df;
-        }
+        .filter-btn:hover { background-color: #d3d9df; }
 
         .filter-btn.active {
             background-color: #263b80;
@@ -254,9 +221,7 @@
             color: white;
         }
 
-        tr:hover {
-            background-color: #f5f7fb;
-        }
+        tr:hover { background-color: #f5f7fb; }
 
         .progress-container {
             width: 120px;
@@ -308,25 +273,15 @@
             cursor: pointer;
         }
 
-        .edit-btn {
-            background-color: #0d6efd;
-        }
-
-        .view-btn {
-            background-color: #198754;
-        }
-
-        .delete-btn {
-            background-color: #dc3545;
-        }
+        .edit-btn { background-color: #0d6efd; }
+        .view-btn { background-color: #198754; }
+        .delete-btn { background-color: #dc3545; }
 
         .no-data {
             padding: 25px;
             text-align: center;
             color: #777;
         }
-
-        /* Sorting Styles */
 
         .sorting-section {
             display: flex;
@@ -349,8 +304,6 @@
             cursor: pointer;
         }
 
-        /* Pagination Styles */
-
         .pagination {
             display: flex;
             justify-content: center;
@@ -370,9 +323,7 @@
             font-weight: bold;
         }
 
-        .page-link:hover {
-            background-color: #d3d9df;
-        }
+        .page-link:hover { background-color: #d3d9df; }
 
         .page-link.active {
             background-color: #263b80;
@@ -399,34 +350,18 @@
         }
 
         @media (max-width: 700px) {
-            .dashboard-cards {
-                grid-template-columns: 1fr;
-            }
-
-            .statistics-cards {
-                grid-template-columns: 1fr;
-            }
+            .dashboard-cards { grid-template-columns: 1fr; }
+            .statistics-cards { grid-template-columns: 1fr; }
 
             .top-actions {
                 align-items: stretch;
                 flex-direction: column;
             }
 
-            .search-form {
-                flex-wrap: wrap;
-            }
-
-            .search-form input {
-                width: 100%;
-            }
-
-            .chart-container {
-                height: 280px;
-            }
-
-            .container {
-                width: 95%;
-            }
+            .search-form { flex-wrap: wrap; }
+            .search-form input { width: 100%; }
+            .chart-container { height: 280px; }
+            .container { width: 95%; }
         }
     </style>
 </head>
@@ -442,9 +377,7 @@
 
     {% if messages %}
         {% for message in messages %}
-            <div class="message">
-                {{ message }}
-            </div>
+            <div class="message">{{ message }}</div>
         {% endfor %}
     {% endif %}
 
@@ -506,17 +439,9 @@
 
         <form method="GET" class="search-form">
 
-            <input
-                type="hidden"
-                name="date_filter"
-                value="{{ date_filter }}"
-            >
-
-            <input
-                type="hidden"
-                name="sort_by"
-                value="{{ sort_by }}"
-            >
+            <input type="hidden" name="date_filter" value="{{ date_filter }}">
+            <input type="hidden" name="sort_by" value="{{ sort_by }}">
+            <input type="hidden" name="registration_status" value="{{ registration_status }}">
 
             <input
                 type="text"
@@ -525,13 +450,11 @@
                 value="{{ search_query }}"
             >
 
-            <button type="submit" class="search-btn">
-                Search
-            </button>
+            <button type="submit" class="search-btn">Search</button>
 
             {% if search_query %}
                 <a
-                    href="?date_filter={{ date_filter }}&sort_by={{ sort_by }}"
+                    href="?date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}"
                     class="clear-btn"
                 >
                     Clear
@@ -549,31 +472,56 @@
         <div class="filter-buttons">
 
             <a
-                href="?date_filter=all&sort_by={{ sort_by }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                href="?date_filter=all&sort_by={{ sort_by }}&registration_status={{ registration_status }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
                 class="filter-btn {% if date_filter == 'all' %}active{% endif %}"
+            >All Events</a>
+
+            <a
+                href="?date_filter=today&sort_by={{ sort_by }}&registration_status={{ registration_status }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                class="filter-btn {% if date_filter == 'today' %}active{% endif %}"
+            >Today</a>
+
+            <a
+                href="?date_filter=upcoming&sort_by={{ sort_by }}&registration_status={{ registration_status }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                class="filter-btn {% if date_filter == 'upcoming' %}active{% endif %}"
+            >Upcoming</a>
+
+            <a
+                href="?date_filter=past&sort_by={{ sort_by }}&registration_status={{ registration_status }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                class="filter-btn {% if date_filter == 'past' %}active{% endif %}"
+            >Past</a>
+
+        </div>
+
+    </div>
+
+    <!-- Registration Status Filter -->
+
+    <div class="filter-section">
+
+        <h2>Filter Events by Registration Status</h2>
+
+        <div class="filter-buttons">
+
+            <a
+                href="?registration_status=all&date_filter={{ date_filter }}&sort_by={{ sort_by }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                class="filter-btn {% if registration_status == 'all' %}active{% endif %}"
             >
                 All Events
             </a>
 
             <a
-                href="?date_filter=today&sort_by={{ sort_by }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
-                class="filter-btn {% if date_filter == 'today' %}active{% endif %}"
+                href="?registration_status=full&date_filter={{ date_filter }}&sort_by={{ sort_by }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                class="filter-btn {% if registration_status == 'full' %}active{% endif %}"
             >
-                Today
+                Fully Booked
             </a>
 
             <a
-                href="?date_filter=upcoming&sort_by={{ sort_by }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
-                class="filter-btn {% if date_filter == 'upcoming' %}active{% endif %}"
+                href="?registration_status=available&date_filter={{ date_filter }}&sort_by={{ sort_by }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                class="filter-btn {% if registration_status == 'available' %}active{% endif %}"
             >
-                Upcoming
-            </a>
-
-            <a
-                href="?date_filter=past&sort_by={{ sort_by }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
-                class="filter-btn {% if date_filter == 'past' %}active{% endif %}"
-            >
-                Past
+                Available Seats
             </a>
 
         </div>
@@ -598,46 +546,26 @@
 
         <h2>Event Details & Registration Summary</h2>
 
-        <!-- Event Sorting -->
-
         <form method="GET" class="sorting-section">
 
-            <input
-                type="hidden"
-                name="search"
-                value="{{ search_query }}"
-            >
+            <input type="hidden" name="search" value="{{ search_query }}">
+            <input type="hidden" name="date_filter" value="{{ date_filter }}">
+            <input type="hidden" name="registration_status" value="{{ registration_status }}">
 
-            <input
-                type="hidden"
-                name="date_filter"
-                value="{{ date_filter }}"
-            >
-
-            <label for="sort_by">
-                Sort Events by Date:
-            </label>
+            <label for="sort_by">Sort Events by Date:</label>
 
             <select
                 name="sort_by"
                 id="sort_by"
                 onchange="this.form.submit()"
             >
-
-                <option
-                    value="oldest"
-                    {% if sort_by == 'oldest' %}selected{% endif %}
-                >
+                <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>
                     Oldest First
                 </option>
 
-                <option
-                    value="newest"
-                    {% if sort_by == 'newest' %}selected{% endif %}
-                >
+                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>
                     Newest First
                 </option>
-
             </select>
 
         </form>
@@ -664,12 +592,9 @@
                     {% for item in event_data %}
 
                         <tr>
-
                             <td>{{ item.event.event_name }}</td>
 
-                            <td>
-                                {{ item.event.event_date|date:"d-m-Y" }}
-                            </td>
+                            <td>{{ item.event.event_date|date:"d-m-Y" }}</td>
 
                             <td>{{ item.event.total_seats }}</td>
 
@@ -678,7 +603,6 @@
                             <td>{{ item.available_seats }}</td>
 
                             <td>
-
                                 <div class="progress-container">
                                     <div
                                         class="progress-bar"
@@ -689,38 +613,26 @@
                                 <span class="percentage">
                                     {{ item.registration_percentage }}%
                                 </span>
-
                             </td>
 
                             <td>
-
                                 {% if item.available_seats <= 0 %}
-                                    <span class="status full">
-                                        Seats Full
-                                    </span>
+                                    <span class="status full">Seats Full</span>
                                 {% else %}
-                                    <span class="status available">
-                                        Available
-                                    </span>
+                                    <span class="status available">Available</span>
                                 {% endif %}
-
                             </td>
 
                             <td>
-
                                 <a
                                     href="{% url 'edit_event' item.event.id %}"
                                     class="action-btn edit-btn"
-                                >
-                                    Edit
-                                </a>
+                                >Edit</a>
 
                                 <a
                                     href="{% url 'event_registrations' item.event.id %}"
                                     class="action-btn view-btn"
-                                >
-                                    View
-                                </a>
+                                >View</a>
 
                                 <form
                                     method="POST"
@@ -728,7 +640,6 @@
                                     style="display: inline;"
                                     onsubmit="return confirm('Are you sure you want to delete this event and all its registrations?');"
                                 >
-
                                     {% csrf_token %}
 
                                     <button
@@ -737,11 +648,8 @@
                                     >
                                         Delete
                                     </button>
-
                                 </form>
-
                             </td>
-
                         </tr>
 
                     {% empty %}
@@ -767,26 +675,18 @@
             <div class="pagination">
 
                 {% if page_obj.has_previous %}
-
                     <a
-                        href="?page={{ page_obj.previous_page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}"
+                        href="?page={{ page_obj.previous_page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}"
                         class="page-link"
-                    >
-                        Previous
-                    </a>
-
+                    >Previous</a>
                 {% else %}
-
-                    <span class="page-link disabled">
-                        Previous
-                    </span>
-
+                    <span class="page-link disabled">Previous</span>
                 {% endif %}
 
                 {% for page_number in page_obj.paginator.page_range %}
 
                     <a
-                        href="?page={{ page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}"
+                        href="?page={{ page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}"
                         class="page-link {% if page_obj.number == page_number %}active{% endif %}"
                     >
                         {{ page_number }}
@@ -795,20 +695,12 @@
                 {% endfor %}
 
                 {% if page_obj.has_next %}
-
                     <a
-                        href="?page={{ page_obj.next_page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}"
+                        href="?page={{ page_obj.next_page_number }}&search={{ search_query|urlencode }}&date_filter={{ date_filter }}&sort_by={{ sort_by }}&registration_status={{ registration_status }}"
                         class="page-link"
-                    >
-                        Next
-                    </a>
-
+                    >Next</a>
                 {% else %}
-
-                    <span class="page-link disabled">
-                        Next
-                    </span>
-
+                    <span class="page-link disabled">Next</span>
                 {% endif %}
 
             </div>
@@ -833,17 +725,9 @@
         document.getElementById('event-chart-data').textContent
     );
 
-    const eventNames = eventData.map(
-        item => item.event_name
-    );
-
-    const registeredStudents = eventData.map(
-        item => item.registered_count
-    );
-
-    const availableSeats = eventData.map(
-        item => item.available_seats
-    );
+    const eventNames = eventData.map(item => item.event_name);
+    const registeredStudents = eventData.map(item => item.registered_count);
+    const availableSeats = eventData.map(item => item.available_seats);
 
     const chartCanvas = document.getElementById('eventChart');
 
@@ -854,40 +738,30 @@
             type: 'bar',
 
             data: {
-
                 labels: eventNames,
 
                 datasets: [
-
                     {
                         label: 'Registered Students',
                         data: registeredStudents,
                         backgroundColor: '#263b80'
                     },
-
                     {
                         label: 'Available Seats',
                         data: availableSeats,
                         backgroundColor: '#20a36b'
                     }
-
                 ]
-
             },
 
             options: {
-
                 responsive: true,
-
                 maintainAspectRatio: false,
 
                 scales: {
-
                     y: {
                         beginAtZero: true,
-                        ticks: {
-                            precision: 0
-                        },
+                        ticks: { precision: 0 },
                         title: {
                             display: true,
                             text: 'Number of Students'
@@ -900,26 +774,18 @@
                             text: 'Events'
                         }
                     }
-
                 },
 
                 plugins: {
-
-                    legend: {
-                        position: 'top'
-                    },
+                    legend: { position: 'top' },
 
                     title: {
                         display: true,
                         text: 'Registered Students vs Available Seats'
                     }
-
                 }
-
             }
-
         });
-
     }
 
 </script>
