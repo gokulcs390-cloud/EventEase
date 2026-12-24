@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Student Registration - EventEase</title>
+    <title>Edit Event - EventEase</title>
 
     <style>
         * {
@@ -12,41 +12,36 @@
         }
 
         body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
             margin: 0;
             padding: 30px 15px;
-            font-family: Arial, sans-serif;
-            background: #f4f6fb;
         }
 
         .container {
-            max-width: 550px;
-            margin: 30px auto;
-            padding: 30px;
+            max-width: 650px;
+            margin: auto;
             background: white;
+            padding: 30px;
             border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
         }
 
-        h2 {
+        h1 {
             text-align: center;
             color: #263b80;
-            margin-bottom: 10px;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #666;
             margin-bottom: 25px;
         }
 
         label {
             display: block;
-            margin-top: 18px;
+            margin-top: 15px;
             margin-bottom: 7px;
             font-weight: bold;
+            color: #333;
         }
 
-        input {
+        input, textarea {
             width: 100%;
             padding: 12px;
             border: 1px solid #ccc;
@@ -54,36 +49,40 @@
             font-size: 15px;
         }
 
-        .error {
-            padding: 12px;
-            color: #b00020;
-            background: #ffe5e5;
-            border-radius: 5px;
-            margin-bottom: 15px;
+        textarea {
+            min-height: 100px;
+            resize: vertical;
         }
 
         button {
             width: 100%;
             padding: 13px;
             margin-top: 25px;
+            background-color: #263b80;
+            color: white;
             border: none;
             border-radius: 5px;
-            background: #263b80;
-            color: white;
             font-size: 16px;
             cursor: pointer;
         }
 
         button:hover {
-            background: #192b65;
+            background-color: #1b2b60;
         }
 
         .back-link {
             display: block;
             text-align: center;
-            margin-top: 20px;
+            margin-top: 18px;
             color: #263b80;
             text-decoration: none;
+        }
+
+        .error {
+            background: #ffe5e5;
+            color: #b00020;
+            padding: 12px;
+            border-radius: 5px;
         }
     </style>
 </head>
@@ -92,56 +91,66 @@
 
 <div class="container">
 
-    <h2>Edit Student Registration</h2>
-
-    <p class="subtitle">
-        Update student details for {{ registration.event.event_name }}
-    </p>
+    <h1>Edit Event</h1>
 
     {% if error %}
-        <div class="error">
-            {{ error }}
-        </div>
+        <p class="error">{{ error }}</p>
     {% endif %}
 
     <form method="POST">
         {% csrf_token %}
 
-        <label>Student Name</label>
+        <label>Event Name</label>
         <input
             type="text"
-            name="student_name"
-            value="{{ registration.student_name }}"
+            name="event_name"
+            value="{{ event.event_name }}"
+            maxlength="200"
             required
-            maxlength="150"
         >
 
-        <label>Email Address</label>
+        <label>Description</label>
+        <textarea name="description" required>{{ event.description }}</textarea>
+
+        <label>Event Date</label>
         <input
-            type="email"
-            name="student_email"
-            value="{{ registration.student_email }}"
+            type="date"
+            name="event_date"
+            value="{{ event.event_date|date:'Y-m-d' }}"
             required
         >
 
-        <label>Phone Number</label>
+        <label>Event Time</label>
         <input
-            type="tel"
-            name="student_phone"
-            value="{{ registration.student_phone }}"
-            pattern="[0-9]{10}"
-            maxlength="10"
+            type="time"
+            name="event_time"
+            value="{{ event.event_time|time:'H:i' }}"
             required
         >
 
-        <button type="submit">Update Registration</button>
+        <label>Venue</label>
+        <input
+            type="text"
+            name="venue"
+            value="{{ event.venue }}"
+            maxlength="200"
+            required
+        >
+
+        <label>Total Seats</label>
+        <input
+            type="number"
+            name="total_seats"
+            value="{{ event.total_seats }}"
+            min="1"
+            required
+        >
+
+        <button type="submit">Update Event</button>
     </form>
 
-    <a
-        class="back-link"
-        href="{% url 'event_registrations' registration.event.id %}"
-    >
-        Back to Registrations
+    <a href="{% url 'admin_dashboard' %}" class="back-link">
+        Back to Dashboard
     </a>
 
 </div>

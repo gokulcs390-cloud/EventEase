@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
-from datetime import date
+from datetime import date, datetime
 import re
 
 from .models import Event, Registration
@@ -121,12 +121,21 @@ def register_event(request, event_id):
     return render(request, 'events/register.html', {'event': event})
 
 
+# Admin Dashboard with Event Search
 @staff_member_required
 def admin_dashboard(request):
+    search_query = request.GET.get('search', '').strip()
+
     total_events = Event.objects.count()
     total_registrations = Registration.objects.count()
 
     events = Event.objects.all().order_by('event_date')
+
+    if search_query:
+        events = events.filter(
+            event_name__icontains=search_query
+        )
+
     event_data = []
 
     for event in events:
@@ -145,7 +154,8 @@ def admin_dashboard(request):
         {
             'total_events': total_events,
             'total_registrations': total_registrations,
-            'event_data': event_data
+            'event_data': event_data,
+            'search_query': search_query
         }
     )
 
@@ -173,10 +183,11 @@ def add_event(request):
 
         try:
             parsed_date = date.fromisoformat(event_date)
+            parsed_time = datetime.strptime(event_time, '%H:%M').time()
             parsed_seats = int(total_seats)
         except (ValueError, TypeError):
             return render(request, 'events/add_event.html', {
-                'error': 'Please enter a valid date and seat count.'
+                'error': 'Please enter a valid date, time and seat count.'
             })
 
         if parsed_date < date.today():
@@ -192,8 +203,8 @@ def add_event(request):
         Event.objects.create(
             event_name=event_name,
             description=description,
-            event_date=event_date,
-            event_time=event_time,
+            event_date=parsed_date,
+            event_time=parsed_time,
             venue=venue,
             total_seats=parsed_seats
         )
@@ -202,6 +213,88 @@ def add_event(request):
         return redirect('admin_dashboard')
 
     return render(request, 'events/add_event.html')
+
+
+# Admin - Edit Existing Event
+@staff_member_required
+def edit_event(request, event_id):
+    event = get_object_or_404(Event, id=event_id)
+
+    if request.method == 'POST':
+        event_name = request.POST.get('event_name', '').strip()
+        description = request.POST.get('description', '').strip()
+        event_date = request.POST.get('event_date', '').strip()
+        event_time = request.POST.get('event_time', '').strip()
+        venue = request.POST.get('venue', '').strip()
+        total_seats = request.POST.get('total_seats', '').strip()
+
+        if not event_name or not description or not event_date or not event_time or not venue or not total_seats:
+            return render(request, 'events/edit_event.html', {
+                'event': event,
+                'error': 'Please fill in all fields.'
+            })
+
+        if len(event_name) > 200 or len(venue) > 200:
+            return render(request, 'events/edit_event.html', {
+                'event': event,
+                'error': 'Event name and venue must not exceed 200 characters.'
+            })
+
+        try:
+            parsed_date = date.fromisoformat(event_date)
+            parsed_time = datetime.strptime(event_time, '%H:%M').time()
+            parsed_seats = int(total_seats)
+        except (ValueError, TypeError):
+            return render(request, 'events/edit_event.html', {
+                'event': event,
+                'error': 'Please enter a valid date, time and seat count.'
+            })
+
+        if parsed_seats <= 0:
+            return render(request, 'events/edit_event.html', {
+                'event': event,
+                'error': 'Total seats must be greater than zero.'
+            })
+
+        if parsed_seats < event.registrations.count():
+            return render(request, 'events/edit_event.html', {
+                'event': event,
+                'error': 'Total seats cannot be less than the number of registered students.'
+            })
+
+        event.event_name = event_name
+        event.description = description
+        event.event_date = parsed_date
+        event.event_time = parsed_time
+        event.venue = venue
+        event.total_seats = parsed_seats
+        event.save()
+
+        messages.success(request, 'Event updated successfully!')
+        return redirect('admin_dashboard')
+
+    return render(
+        request,
+        'events/edit_event.html',
+        {
+            'event': event
+        }
+    )
+
+
+# Admin - Delete Event
+@staff_member_required
+def delete_event(request, event_id):
+    if request.method == 'POST':
+        event = get_object_or_404(Event, id=event_id)
+        event.delete()
+
+        messages.success(
+            request,
+            'Event and its registrations deleted successfully!'
+        )
+
+    return redirect('admin_dashboard')
 
 
 # Admin - View Student Registrations

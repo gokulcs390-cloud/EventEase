@@ -1,4 +1,3 @@
-
 from django.urls import path
 from . import views
 
@@ -27,6 +26,18 @@ urlpatterns = [
         'dashboard/event/add/',
         views.add_event,
         name='add_event'
+    ),
+
+    path(
+        'dashboard/event/<int:event_id>/edit/',
+        views.edit_event,
+        name='edit_event'
+    ),
+
+    path(
+        'dashboard/event/<int:event_id>/delete/',
+        views.delete_event,
+        name='delete_event'
     ),
 
     path(
