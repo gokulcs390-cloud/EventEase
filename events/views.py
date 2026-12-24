@@ -233,7 +233,6 @@ def export_registrations_csv(request):
         'attachment; filename="eventease_registrations.csv"'
     )
 
-    # Excel-friendly UTF-8 encoding
     response.write('\ufeff')
 
     writer = csv.writer(response)
@@ -257,6 +256,62 @@ def export_registrations_csv(request):
             registration.student_email,
             registration.student_phone,
             registration.registered_at.strftime('%d-%m-%Y %H:%M')
+        ])
+
+    return response
+
+
+# Admin - Export Event Details to CSV
+@staff_member_required
+def export_events_csv(request):
+    response = HttpResponse(
+        content_type='text/csv'
+    )
+
+    response['Content-Disposition'] = (
+        'attachment; filename="eventease_events.csv"'
+    )
+
+    response.write('\ufeff')
+
+    writer = csv.writer(response)
+
+    writer.writerow([
+        'Event Name',
+        'Description',
+        'Event Date',
+        'Event Time',
+        'Venue',
+        'Total Seats',
+        'Registered Seats',
+        'Available Seats',
+        'Status'
+    ])
+
+    events = Event.objects.all().order_by('event_date')
+
+    for event in events:
+        registered_count = event.registrations.count()
+        available_seats = max(
+            event.total_seats - registered_count,
+            0
+        )
+
+        status = (
+            'Full' if available_seats == 0
+            else 'Available'
+        )
+
+        writer.writerow([
+            event.event_name,
+            event.description,
+            event.event_date.strftime('%d-%m-%Y'),
+            event.event_time.strftime('%I:%M %p'),
+            event.venue,
+            event.total_seats,
+            registered_count,
+            available_seats,
+            status
         ])
 
     return response

@@ -30,6 +30,12 @@ urlpatterns = [
     ),
 
     path(
+        'dashboard/export-events/',
+        views.export_events_csv,
+        name='export_events_csv'
+    ),
+
+    path(
         'dashboard/event/add/',
         views.add_event,
         name='add_event'

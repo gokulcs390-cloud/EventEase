@@ -129,6 +129,19 @@
             background-color: #0b5ed7;
         }
 
+        .event-export-btn {
+            background-color: #6f42c1;
+            color: white;
+            padding: 11px 18px;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .event-export-btn:hover {
+            background-color: #59359a;
+        }
+
         .search-form {
             display: flex;
             gap: 8px;
@@ -383,6 +396,10 @@
 
             <a href="{% url 'export_registrations_csv' %}" class="export-btn">
                 Download Registrations CSV
+            </a>
+
+            <a href="{% url 'export_events_csv' %}" class="event-export-btn">
+                Download Events CSV
             </a>
 
         </div>
