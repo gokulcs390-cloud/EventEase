@@ -171,6 +171,47 @@
             border-radius: 5px;
         }
 
+        /* Event Date Filter */
+
+        .filter-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+        }
+
+        .filter-section h2 {
+            color: #263b80;
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #e9ecef;
+            color: #333;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .filter-btn:hover {
+            background-color: #d3d9df;
+        }
+
+        .filter-btn.active {
+            background-color: #263b80;
+            color: white;
+        }
+
         .section {
             background-color: white;
             padding: 22px;
@@ -406,6 +447,10 @@
 
         <form method="GET" class="search-form">
 
+            {% if date_filter != 'all' %}
+                <input type="hidden" name="date_filter" value="{{ date_filter }}">
+            {% endif %}
+
             <input
                 type="text"
                 name="search"
@@ -418,12 +463,55 @@
             </button>
 
             {% if search_query %}
-                <a href="{% url 'admin_dashboard' %}" class="clear-btn">
+                <a
+                    href="?date_filter={{ date_filter }}"
+                    class="clear-btn"
+                >
                     Clear
                 </a>
             {% endif %}
 
         </form>
+
+    </div>
+
+    <!-- Event Date Filter -->
+
+    <div class="filter-section">
+
+        <h2>Filter Events by Date</h2>
+
+        <div class="filter-buttons">
+
+            <a
+                href="?date_filter=all{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                class="filter-btn {% if date_filter == 'all' %}active{% endif %}"
+            >
+                All Events
+            </a>
+
+            <a
+                href="?date_filter=today{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                class="filter-btn {% if date_filter == 'today' %}active{% endif %}"
+            >
+                Today
+            </a>
+
+            <a
+                href="?date_filter=upcoming{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                class="filter-btn {% if date_filter == 'upcoming' %}active{% endif %}"
+            >
+                Upcoming
+            </a>
+
+            <a
+                href="?date_filter=past{% if search_query %}&search={{ search_query|urlencode }}{% endif %}"
+                class="filter-btn {% if date_filter == 'past' %}active{% endif %}"
+            >
+                Past
+            </a>
+
+        </div>
 
     </div>
 

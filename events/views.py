@@ -123,10 +123,13 @@ def register_event(request, event_id):
     return render(request, 'events/register.html', {'event': event})
 
 
-# Admin Dashboard with Search, Sorting, Chart and Seat Statistics
+# Admin Dashboard with Search, Sorting, Chart, Seat Statistics and Date Filter
 @staff_member_required
 def admin_dashboard(request):
     search_query = request.GET.get('search', '').strip()
+    date_filter = request.GET.get('date_filter', 'all')
+
+    today = date.today()
 
     total_events = Event.objects.count()
     total_registrations = Registration.objects.count()
@@ -155,6 +158,15 @@ def admin_dashboard(request):
         events = events.filter(
             event_name__icontains=search_query
         )
+
+    if date_filter == 'today':
+        events = events.filter(event_date=today)
+
+    elif date_filter == 'upcoming':
+        events = events.filter(event_date__gt=today)
+
+    elif date_filter == 'past':
+        events = events.filter(event_date__lt=today)
 
     event_data = []
     chart_data = []
@@ -217,7 +229,8 @@ def admin_dashboard(request):
             'full_events': full_events,
             'event_data': event_data,
             'chart_data': chart_data,
-            'search_query': search_query
+            'search_query': search_query,
+            'date_filter': date_filter
         }
     )
 
