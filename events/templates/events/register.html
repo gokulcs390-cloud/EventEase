@@ -58,6 +58,11 @@
             border-color: #242b64;
         }
 
+        input[readonly] {
+            background: #f1f3f6;
+            cursor: not-allowed;
+        }
+
         button {
             width: 100%;
             padding: 13px;
@@ -117,23 +122,16 @@
 
             <input
                 type="text"
-                name="student_name"
-                placeholder="Enter your full name"
-                minlength="2"
-                maxlength="150"
-                pattern="[A-Za-z][A-Za-z .'-]*"
-                title="Enter a valid name using English letters."
-                required
+                value="{{ request.user.username }}"
+                readonly
             >
 
             <label>Email Address</label>
 
             <input
                 type="email"
-                name="student_email"
-                placeholder="Enter your email"
-                maxlength="254"
-                required
+                value="{{ request.user.email }}"
+                readonly
             >
 
             <label>Phone Number</label>
@@ -155,7 +153,9 @@
 
         </form>
 
-        <a href="/" class="back">Back to Events</a>
+        <a href="{% url 'student_dashboard' %}" class="back">
+            Back to Dashboard
+        </a>
 
     </div>
 

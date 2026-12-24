@@ -1,0 +1,340 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - EventEase</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #333;
+        }
+
+        header {
+            background: #243b55;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-btn {
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+        }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .welcome h1 {
+            margin-top: 0;
+            color: #243b55;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .section h2 {
+            color: #243b55;
+            margin-top: 0;
+        }
+
+        .event-card {
+            border: 1px solid #ddd;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .event-card h3 {
+            color: #243b55;
+            margin-top: 0;
+        }
+
+        .event-card p {
+            margin: 8px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 9px 15px;
+            border-radius: 5px;
+            margin: 8px 5px 0 0;
+            color: white;
+            background: #3498db;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .register-btn {
+            background: #27ae60;
+        }
+
+        .cancel-btn {
+            background: #e74c3c;
+        }
+
+        .registered-status {
+            display: inline-block;
+            padding: 9px 15px;
+            margin: 8px 5px 0 0;
+            border-radius: 5px;
+            background: #e8f5e9;
+            color: #218838;
+            font-weight: bold;
+        }
+
+        .full-status {
+            display: inline-block;
+            padding: 9px 15px;
+            margin: 8px 5px 0 0;
+            border-radius: 5px;
+            background: #ffe5e5;
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .seats-available {
+            color: #218838;
+            font-weight: bold;
+        }
+
+        .empty {
+            color: #777;
+            padding: 10px 0;
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            background: #e8f5e9;
+            color: #218838;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+
+        @media (max-width: 500px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .header-actions {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>EventEase</h2>
+
+    <div class="header-actions">
+
+        <a href="{% url 'student_profile' %}" class="profile-btn">
+            My Profile
+        </a>
+
+        <form method="POST" action="{% url 'student_logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+        </form>
+
+    </div>
+</header>
+
+<div class="container">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="welcome">
+        <h1>Welcome, {{ request.user.username }}!</h1>
+        <p>Student Dashboard</p>
+        <p><strong>Email:</strong> {{ request.user.email }}</p>
+    </div>
+
+    <div class="section">
+        <h2>My Registered Events</h2>
+
+        {% for registration in my_registrations %}
+            <div class="event-card">
+                <h3>{{ registration.event.event_name }}</h3>
+
+                <p><strong>Date:</strong>
+                    {{ registration.event.event_date }}
+                </p>
+
+                <p><strong>Venue:</strong>
+                    {{ registration.event.venue }}
+                </p>
+
+                <p><strong>Registered On:</strong>
+                    {{ registration.registered_at }}
+                </p>
+
+                <span class="registered-status">
+                    Already Registered
+                </span>
+
+                <a href="{% url 'event_detail' registration.event.id %}"
+                   class="btn">
+                    View Details
+                </a>
+
+                <form method="POST"
+                      action="{% url 'student_cancel_registration' registration.id %}"
+                      style="display: inline;"
+                      onsubmit="return confirm('Are you sure you want to cancel this event registration?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn cancel-btn">
+                        Cancel Registration
+                    </button>
+
+                </form>
+            </div>
+
+        {% empty %}
+            <p class="empty">
+                You have not registered for any events yet.
+            </p>
+        {% endfor %}
+    </div>
+
+    <div class="section">
+        <h2>Available Events</h2>
+
+        {% for event in available_events %}
+            <div class="event-card">
+                <h3>{{ event.event_name }}</h3>
+
+                <p>{{ event.description }}</p>
+
+                <p><strong>Date:</strong> {{ event.event_date }}</p>
+
+                <p><strong>Time:</strong> {{ event.event_time }}</p>
+
+                <p><strong>Venue:</strong> {{ event.venue }}</p>
+
+                <p><strong>Total Seats:</strong>
+                    {{ event.total_seats }}
+                </p>
+
+                <p>
+                    <strong>Registered Seats:</strong>
+                    {{ event.registered_count }}
+                </p>
+
+                {% if event.available_seats > 0 %}
+                    <p class="seats-available">
+                        Available Seats: {{ event.available_seats }}
+                    </p>
+                {% else %}
+                    <p class="full-status">
+                        Fully Booked
+                    </p>
+                {% endif %}
+
+                <a href="{% url 'event_detail' event.id %}"
+                   class="btn">
+                    View Details
+                </a>
+
+                {% if event.id in registered_event_ids %}
+                    <span class="registered-status">
+                        Already Registered
+                    </span>
+
+                {% elif event.available_seats <= 0 %}
+                    <span class="full-status">
+                        Registration Closed
+                    </span>
+
+                {% else %}
+                    <a href="{% url 'register_event' event.id %}"
+                       class="btn register-btn">
+                        Register Now
+                    </a>
+                {% endif %}
+            </div>
+
+        {% empty %}
+            <p class="empty">No upcoming events available.</p>
+        {% endfor %}
+    </div>
+
+</div>
+
+<footer>
+    © 2026 EventEase. All Rights Reserved.
+</footer>
+
+</body>
+</html>

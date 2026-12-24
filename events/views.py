@@ -129,13 +129,18 @@ def register_event(request, event_id):
 def admin_dashboard(request):
     search_query = request.GET.get('search', '').strip()
     date_filter = request.GET.get('date_filter', 'all')
+    from_date = request.GET.get('from_date', '').strip()
+    to_date = request.GET.get('to_date', '').strip()
     sort_by = request.GET.get('sort_by', 'oldest')
+
     registration_status = request.GET.get(
         'registration_status', 'all'
     )
     selected_venue = request.GET.get('venue', '').strip()
     time_filter = request.GET.get('time_filter', 'all')
     duration_filter = request.GET.get('duration_filter', 'all')
+
+    date_range_error = ''
 
     if sort_by not in ['oldest', 'newest']:
         sort_by = 'oldest'
@@ -195,6 +200,40 @@ def admin_dashboard(request):
         events = events.filter(event_date__gt=today)
     elif date_filter == 'past':
         events = events.filter(event_date__lt=today)
+
+    # Custom Date Range Filter
+    parsed_from_date = None
+    parsed_to_date = None
+
+    if from_date:
+        try:
+            parsed_from_date = date.fromisoformat(from_date)
+        except ValueError:
+            date_range_error = 'Please select a valid From Date.'
+
+    if to_date:
+        try:
+            parsed_to_date = date.fromisoformat(to_date)
+        except ValueError:
+            date_range_error = 'Please select a valid To Date.'
+
+    if (
+        parsed_from_date
+        and parsed_to_date
+        and parsed_from_date > parsed_to_date
+    ):
+        date_range_error = 'From Date cannot be later than To Date.'
+
+    if not date_range_error:
+        if parsed_from_date:
+            events = events.filter(
+                event_date__gte=parsed_from_date
+            )
+
+        if parsed_to_date:
+            events = events.filter(
+                event_date__lte=parsed_to_date
+            )
 
     if time_filter == 'morning':
         events = events.filter(event_time__lt=time(12, 0))
@@ -312,6 +351,9 @@ def admin_dashboard(request):
             'chart_data': chart_data,
             'search_query': search_query,
             'date_filter': date_filter,
+            'from_date': from_date,
+            'to_date': to_date,
+            'date_range_error': date_range_error,
             'sort_by': sort_by,
             'registration_status': registration_status,
             'venues': venues,

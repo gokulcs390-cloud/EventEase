@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - EventEase</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #333;
+        }
+
+        header {
+            background: #243b55;
+            color: white;
+            padding: 20px 7%;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        h1, h2 {
+            color: #243b55;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #243b55;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #344f70;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            background: #e8f5e9;
+            color: #218838;
+        }
+
+        .error {
+            background: #ffe5e5;
+            color: #b00020;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin: 20px 0;
+            color: #243b55;
+            text-decoration: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>EventEase</h2>
+</header>
+
+<div class="container">
+
+    <h1>My Profile</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message {% if message.tags == 'error' %}error{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card">
+
+        <h2>Update Profile</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="update_profile">
+
+            <label>Username</label>
+
+            <input
+                type="text"
+                name="username"
+                value="{{ request.user.username }}"
+                required
+            >
+
+            <label>Email Address</label>
+
+            <input
+                type="email"
+                name="email"
+                value="{{ request.user.email }}"
+                required
+            >
+
+            <button type="submit">
+                Update Profile
+            </button>
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Change Password</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="change_password">
+
+            <label>Current Password</label>
+
+            <input
+                type="password"
+                name="current_password"
+                required
+            >
+
+            <label>New Password</label>
+
+            <input
+                type="password"
+                name="new_password"
+                minlength="8"
+                required
+            >
+
+            <label>Confirm New Password</label>
+
+            <input
+                type="password"
+                name="confirm_password"
+                minlength="8"
+                required
+            >
+
+            <button type="submit">
+                Change Password
+            </button>
+        </form>
+
+    </div>
+
+    <a href="{% url 'student_dashboard' %}" class="back">
+        Back to Student Dashboard
+    </a>
+
+</div>
+
+<footer>
+    © 2026 EventEase. All Rights Reserved.
+</footer>
+
+</body>
+</html>
