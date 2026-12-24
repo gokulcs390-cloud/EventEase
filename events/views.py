@@ -297,19 +297,29 @@ def delete_event(request, event_id):
     return redirect('admin_dashboard')
 
 
-# Admin - View Student Registrations
+# Admin - View Student Registrations with Search
 @staff_member_required
 def event_registrations(request, event_id):
     event = get_object_or_404(Event, id=event_id)
 
+    search_query = request.GET.get('search', '').strip()
+
     registrations = event.registrations.all().order_by('-registered_at')
+
+    if search_query:
+        registrations = registrations.filter(
+            student_name__icontains=search_query
+        ) | registrations.filter(
+            student_email__icontains=search_query
+        )
 
     return render(
         request,
         'events/registrations.html',
         {
             'event': event,
-            'registrations': registrations
+            'registrations': registrations,
+            'search_query': search_query
         }
     )
 
