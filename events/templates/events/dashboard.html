@@ -1,10 +1,19 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>EventEase - Admin Dashboard</title>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
             background-color: #f4f6f9;
@@ -15,58 +24,145 @@
         header {
             background-color: #263b80;
             color: white;
-            padding: 20px;
+            padding: 22px;
             text-align: center;
         }
 
+        header h1 {
+            margin: 0;
+        }
+
+        header p {
+            margin-bottom: 0;
+        }
+
         .container {
-            width: 90%;
-            margin: 40px auto;
+            width: 92%;
+            max-width: 1250px;
+            margin: 30px auto;
+        }
+
+        .message {
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            background-color: #d4edda;
+            color: #155724;
         }
 
         .dashboard-cards {
-            display: flex;
-            gap: 25px;
-            margin-bottom: 35px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
         }
 
         .card {
             background-color: white;
             padding: 25px;
-            flex: 1;
-            text-align: center;
             border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .card h3 {
+            color: #555;
+            margin-top: 0;
         }
 
         .card h2 {
             color: #263b80;
+            font-size: 32px;
+            margin-bottom: 0;
         }
 
-        .card p {
-            font-size: 35px;
-            font-weight: bold;
-            color: #333;
+        .top-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+            flex-wrap: wrap;
         }
 
-        .table-container {
+        .add-btn {
+            background-color: #198754;
+            color: white;
+            padding: 11px 18px;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .add-btn:hover {
+            background-color: #146c43;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-form input {
+            padding: 10px;
+            width: 250px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .search-btn {
+            background-color: #263b80;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .clear-btn {
+            background-color: #6c757d;
+            color: white;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 5px;
+        }
+
+        .section {
             background-color: white;
-            padding: 25px;
+            padding: 22px;
             border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+        }
+
+        .section h2 {
+            color: #263b80;
+            margin-top: 0;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 850px;
+            height: 350px;
+            margin: 20px auto;
+        }
+
+        .table-wrapper {
+            width: 100%;
             overflow-x: auto;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            min-width: 950px;
         }
 
         th, td {
-            padding: 14px;
-            text-align: left;
+            padding: 13px 10px;
             border-bottom: 1px solid #ddd;
+            text-align: center;
         }
 
         th {
@@ -75,212 +171,192 @@
         }
 
         tr:hover {
-            background-color: #f1f1f1;
+            background-color: #f5f7fb;
         }
 
-        .back-link {
-            display: inline-block;
-            margin-top: 30px;
-            background-color: #263b80;
-            color: white;
-            padding: 12px 20px;
-            text-decoration: none;
-            border-radius: 5px;
+        .progress-container {
+            width: 120px;
+            height: 12px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0 auto 5px;
         }
 
-        .no-events {
-            text-align: center;
-            padding: 20px;
-        }
-
-        .view-btn {
-            display: inline-block;
+        .progress-bar {
+            height: 100%;
             background-color: #198754;
-            color: white;
-            padding: 9px 14px;
+            border-radius: 10px;
+        }
+
+        .percentage {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .available {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .full {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-btn {
+            display: inline-block;
+            padding: 7px 10px;
+            margin: 2px;
+            border-radius: 4px;
             text-decoration: none;
-            border-radius: 5px;
-            white-space: nowrap;
-            margin: 3px;
+            color: white;
+            font-size: 12px;
             border: none;
             cursor: pointer;
-            font-size: 14px;
-        }
-
-        .view-btn:hover {
-            background-color: #146c43;
         }
 
         .edit-btn {
-            display: inline-block;
-            background-color: #ffc107;
-            color: #222;
-            padding: 9px 14px;
-            text-decoration: none;
-            border-radius: 5px;
-            white-space: nowrap;
-            margin: 3px;
+            background-color: #0d6efd;
         }
 
-        .edit-btn:hover {
-            background-color: #e0a800;
+        .view-btn {
+            background-color: #198754;
         }
 
         .delete-btn {
-            display: inline-block;
             background-color: #dc3545;
-            color: white;
-            padding: 9px 14px;
-            border: none;
-            border-radius: 5px;
-            white-space: nowrap;
-            margin: 3px;
-            cursor: pointer;
-            font-size: 14px;
         }
 
-        .delete-btn:hover {
-            background-color: #bb2d3b;
+        .no-data {
+            padding: 25px;
+            text-align: center;
+            color: #777;
         }
 
-        .add-btn {
-            display: inline-block;
-            background-color: #198754;
-            color: white;
-            padding: 12px 20px;
-            text-decoration: none;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
+        @media (max-width: 700px) {
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
 
-        .add-btn:hover {
-            background-color: #146c43;
-        }
+            .top-actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
 
-        .success-message {
-            background-color: #d1e7dd;
-            color: #0f5132;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
+            .search-form {
+                flex-wrap: wrap;
+            }
 
-        .action-form {
-            display: inline;
-        }
+            .search-form input {
+                width: 100%;
+            }
 
-        .search-form {
-            display: flex;
-            gap: 10px;
-            margin: 20px 0;
-        }
+            .chart-container {
+                height: 280px;
+            }
 
-        .search-input {
-            flex: 1;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            font-size: 15px;
-        }
-
-        .search-btn {
-            background-color: #263b80;
-            color: white;
-            border: none;
-            padding: 12px 22px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        .search-btn:hover {
-            background-color: #1b2d65;
-        }
-
-        .clear-btn {
-            background-color: #6c757d;
-            color: white;
-            padding: 12px 18px;
-            text-decoration: none;
-            border-radius: 5px;
-        }
-
-        .search-result {
-            margin-top: 15px;
-            color: #555;
+            .container {
+                width: 95%;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <header>
-        <h1>EventEase Admin Dashboard</h1>
-        <p>Manage Your Events and Registrations</p>
-    </header>
+<header>
+    <h1>EventEase Admin Dashboard</h1>
+    <p>Manage Your Events and Registrations</p>
+</header>
 
-    <div class="container">
+<div class="container">
 
-        {% if messages %}
-            {% for message in messages %}
-                <div class="success-message">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="dashboard-cards">
+
+        <div class="card">
+            <h3>Total Events</h3>
+            <h2>{{ total_events }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Registrations</h3>
+            <h2>{{ total_registrations }}</h2>
+        </div>
+
+    </div>
+
+    <div class="top-actions">
 
         <a href="{% url 'add_event' %}" class="add-btn">
             + Add New Event
         </a>
 
-        <div class="dashboard-cards">
+        <form method="GET" class="search-form">
 
-            <div class="card">
-                <h2>Total Events</h2>
-                <p>{{ total_events }}</p>
-            </div>
+            <input
+                type="text"
+                name="search"
+                placeholder="Search event name..."
+                value="{{ search_query }}"
+            >
 
-            <div class="card">
-                <h2>Total Registrations</h2>
-                <p>{{ total_registrations }}</p>
-            </div>
-
-        </div>
-
-        <div class="table-container">
-
-            <h2>Event Details</h2>
-
-            <!-- Event Search -->
-            <form method="GET" action="{% url 'admin_dashboard' %}" class="search-form">
-
-                <input
-                    type="text"
-                    name="search"
-                    class="search-input"
-                    placeholder="Search event by name..."
-                    value="{{ search_query }}"
-                >
-
-                <button type="submit" class="search-btn">
-                    Search
-                </button>
-
-                {% if search_query %}
-                    <a href="{% url 'admin_dashboard' %}" class="clear-btn">
-                        Clear
-                    </a>
-                {% endif %}
-
-            </form>
+            <button type="submit" class="search-btn">
+                Search
+            </button>
 
             {% if search_query %}
-                <p class="search-result">
-                    Search results for: <strong>{{ search_query }}</strong>
-                </p>
+                <a href="{% url 'admin_dashboard' %}" class="clear-btn">
+                    Clear
+                </a>
             {% endif %}
 
+        </form>
+
+    </div>
+
+    <!-- Registration Chart -->
+
+    <div class="section">
+
+        <h2>Event Registration Chart</h2>
+
+        <div class="chart-container">
+            <canvas id="eventChart"></canvas>
+        </div>
+
+        {% if not chart_data %}
+            <p class="no-data">No event data available for the chart.</p>
+        {% endif %}
+
+    </div>
+
+    <!-- Event Details Table -->
+
+    <div class="section">
+
+        <h2>Event Details & Registration Summary</h2>
+
+        <div class="table-wrapper">
+
             <table>
+
                 <thead>
                     <tr>
                         <th>Event Name</th>
@@ -288,6 +364,8 @@
                         <th>Total Seats</th>
                         <th>Registered</th>
                         <th>Available Seats</th>
+                        <th>Registration Progress</th>
+                        <th>Status</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -296,74 +374,221 @@
 
                     {% for item in event_data %}
 
-                    <tr>
-                        <td>{{ item.event.event_name }}</td>
+                        <tr>
 
-                        <td>{{ item.event.event_date }}</td>
+                            <td>
+                                {{ item.event.event_name }}
+                            </td>
 
-                        <td>{{ item.event.total_seats }}</td>
+                            <td>
+                                {{ item.event.event_date|date:"d-m-Y" }}
+                            </td>
 
-                        <td>{{ item.registered_count }}</td>
+                            <td>
+                                {{ item.event.total_seats }}
+                            </td>
 
-                        <td>{{ item.available_seats }}</td>
+                            <td>
+                                {{ item.registered_count }}
+                            </td>
 
-                        <td>
-                            <a
-                                href="{% url 'edit_event' item.event.id %}"
-                                class="edit-btn"
-                            >
-                                Edit Event
-                            </a>
+                            <td>
+                                {{ item.available_seats }}
+                            </td>
 
-                            <a
-                                href="{% url 'event_registrations' item.event.id %}"
-                                class="view-btn"
-                            >
-                                View Registrations
-                            </a>
+                            <td>
 
-                            <form
-                                method="POST"
-                                action="{% url 'delete_event' item.event.id %}"
-                                class="action-form"
-                                onsubmit="return confirm('Are you sure you want to delete this event? All student registrations for this event will also be permanently deleted.');"
-                            >
-                                {% csrf_token %}
+                                <div class="progress-container">
 
-                                <button
-                                    type="submit"
-                                    class="delete-btn"
+                                    <div
+                                        class="progress-bar"
+                                        style="width: {{ item.registration_percentage }}%;"
+                                    ></div>
+
+                                </div>
+
+                                <span class="percentage">
+                                    {{ item.registration_percentage }}%
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                {% if item.available_seats <= 0 %}
+
+                                    <span class="status full">
+                                        Seats Full
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status available">
+                                        Available
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <a
+                                    href="{% url 'edit_event' item.event.id %}"
+                                    class="action-btn edit-btn"
                                 >
-                                    Delete Event
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
+                                    Edit
+                                </a>
+
+                                <a
+                                    href="{% url 'event_registrations' item.event.id %}"
+                                    class="action-btn view-btn"
+                                >
+                                    View
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'delete_event' item.event.id %}"
+                                    style="display: inline;"
+                                    onsubmit="return confirm('Are you sure you want to delete this event and all its registrations?');"
+                                >
+
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="action-btn delete-btn"
+                                    >
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
 
                     {% empty %}
 
-                    <tr>
-                        <td colspan="6" class="no-events">
-                            {% if search_query %}
-                                No events found matching your search.
-                            {% else %}
-                                No Events Available
-                            {% endif %}
-                        </td>
-                    </tr>
+                        <tr>
+                            <td colspan="8" class="no-data">
+                                No events found.
+                            </td>
+                        </tr>
 
                     {% endfor %}
 
                 </tbody>
+
             </table>
 
         </div>
 
-        <a href="{% url 'event_list' %}" class="back-link">
-            Back to Events
-        </a>
-
     </div>
+
+</div>
+
+<!-- JSON-compatible chart data from views.py -->
+
+{{ chart_data|json_script:"event-chart-data" }}
+
+<script>
+
+    const eventData = JSON.parse(
+        document.getElementById('event-chart-data').textContent
+    );
+
+    const eventNames = eventData.map(
+        item => item.event_name
+    );
+
+    const registeredStudents = eventData.map(
+        item => item.registered_count
+    );
+
+    const availableSeats = eventData.map(
+        item => item.available_seats
+    );
+
+    const chartCanvas = document.getElementById('eventChart');
+
+    if (eventData.length > 0) {
+
+        new Chart(chartCanvas, {
+
+            type: 'bar',
+
+            data: {
+
+                labels: eventNames,
+
+                datasets: [
+
+                    {
+                        label: 'Registered Students',
+                        data: registeredStudents,
+                        backgroundColor: '#263b80'
+                    },
+
+                    {
+                        label: 'Available Seats',
+                        data: availableSeats,
+                        backgroundColor: '#20a36b'
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        },
+                        title: {
+                            display: true,
+                            text: 'Number of Students'
+                        }
+                    },
+
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Events'
+                        }
+                    }
+
+                },
+
+                plugins: {
+
+                    legend: {
+                        position: 'top'
+                    },
+
+                    title: {
+                        display: true,
+                        text: 'Registered Students vs Available Seats'
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+</script>
 
 </body>
 </html>

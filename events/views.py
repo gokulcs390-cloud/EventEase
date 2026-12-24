@@ -121,7 +121,7 @@ def register_event(request, event_id):
     return render(request, 'events/register.html', {'event': event})
 
 
-# Admin Dashboard with Event Search
+# Admin Dashboard with Search, Sorting and Chart Data
 @staff_member_required
 def admin_dashboard(request):
     search_query = request.GET.get('search', '').strip()
@@ -137,16 +137,56 @@ def admin_dashboard(request):
         )
 
     event_data = []
+    chart_data = []
 
     for event in events:
         registered_count = event.registrations.count()
         available_seats = event.total_seats - registered_count
 
+        if event.total_seats > 0:
+            registration_percentage = round(
+                (registered_count / event.total_seats) * 100
+            )
+        else:
+            registration_percentage = 0
+
         event_data.append({
             'event': event,
             'registered_count': registered_count,
+            'available_seats': available_seats,
+            'registration_percentage': registration_percentage
+        })
+
+        # Simple dictionary containing JSON-compatible values only
+        chart_data.append({
+            'event_name': event.event_name,
+            'registered_count': registered_count,
             'available_seats': available_seats
         })
+
+    # Highest registration percentage first
+    event_data.sort(
+        key=lambda item: (
+            -item['registration_percentage'],
+            item['event'].event_date
+        )
+    )
+
+    # Chart follows the same sorting order
+    chart_data.sort(
+        key=lambda item: (
+            -(
+                item['registered_count'] /
+                (
+                    item['registered_count'] +
+                    item['available_seats']
+                ) * 100
+            ) if (
+                item['registered_count'] +
+                item['available_seats']
+            ) > 0 else 0
+        )
+    )
 
     return render(
         request,
@@ -155,6 +195,7 @@ def admin_dashboard(request):
             'total_events': total_events,
             'total_registrations': total_registrations,
             'event_data': event_data,
+            'chart_data': chart_data,
             'search_query': search_query
         }
     )
