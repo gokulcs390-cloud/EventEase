@@ -1,4 +1,3 @@
-
 # Virtual Environment
 venv/
 .venv/
@@ -13,6 +12,9 @@ __pycache__/
 
 # Database Files
 *.sqlite3
+
+# Database Backups
+eventease_backup*.json
 
 # Django Generated Files
 staticfiles/
